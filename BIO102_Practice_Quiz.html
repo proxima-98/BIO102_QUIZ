@@ -1,0 +1,2035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DTZ TRIO · BIO 102 Practice Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+:root {
+  --bg: #0a0c12;
+  --surface: #0f1117;
+  --surface2: #141820;
+  --surface3: #1a2030;
+  --border: #1e2640;
+  --border2: #26304e;
+  --ink: #e2e8f6;
+  --ink2: #94a3c0;
+  --ink3: #4a5878;
+  --accent: #4f8ef7;
+  --accent2: #7c6fff;
+  --accent-dim: #0d1630;
+  --accent-glow: rgba(79,142,247,.14);
+  --teal: #2dd4bf;
+  --teal-dim: #0a2028;
+  --green: #34d399;
+  --green-dim: #0a1e14;
+  --red: #f87171;
+  --red-dim: #1e0a0a;
+  --purple: #a78bfa;
+  --r: 16px;
+  --r-sm: 10px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Outfit', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-image:
+    radial-gradient(ellipse 900px 600px at 10% 0%, rgba(79,142,247,.06) 0%, transparent 70%),
+    radial-gradient(ellipse 700px 500px at 90% 30%, rgba(124,111,255,.05) 0%, transparent 60%),
+    radial-gradient(ellipse 500px 400px at 50% 100%, rgba(45,212,191,.04) 0%, transparent 60%);
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(10,12,18,.92);
+  backdrop-filter: blur(20px);
+  position: sticky; top: 0; z-index: 50;
+}
+.brand { display: flex; align-items: center; gap: 14px; }
+.brand-badge {
+  background: linear-gradient(135deg, #4f8ef7, #7c6fff);
+  color: #fff; font-weight: 800; font-size: .72rem;
+  letter-spacing: 2px; padding: 6px 14px; border-radius: 50px;
+  text-transform: uppercase; font-family: 'JetBrains Mono', monospace; white-space: nowrap;
+}
+.brand-name { font-family: 'Fraunces', serif; font-size: 1.1rem; color: var(--ink); letter-spacing: .3px; line-height: 1.2; }
+.brand-sub { font-size: .7rem; color: var(--ink3); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 2px; font-family: 'JetBrains Mono', monospace; }
+
+#timer {
+  font-family: 'JetBrains Mono', monospace; font-size: 1rem; font-weight: 600;
+  color: var(--accent); background: var(--accent-dim);
+  border: 1px solid rgba(79,142,247,.25); padding: 7px 16px; border-radius: 50px;
+  letter-spacing: 2px; min-width: 96px; text-align: center; transition: all .3s;
+  display: flex; align-items: center; gap: 8px; justify-content: center;
+}
+#timer.warn { color: var(--red); background: var(--red-dim); border-color: rgba(248,113,113,.3); animation: blink 1s infinite; }
+@keyframes blink { 0%,100%{opacity:1}50%{opacity:.4} }
+
+#antiCheatOverlay {
+  display: none; position: fixed; inset: 0; z-index: 999;
+  background: rgba(10,12,18,.97);
+  align-items: center; justify-content: center; flex-direction: column; gap: 20px;
+  text-align: center; padding: 30px;
+}
+#antiCheatOverlay.active { display: flex; }
+.ac-icon { font-size: 3rem; animation: shake .4s ease; color: var(--red); }
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+.ac-title { font-family: 'Fraunces', serif; font-size: 1.6rem; color: var(--red); }
+.ac-body { color: var(--ink2); font-size: .9rem; max-width: 420px; line-height: 1.7; }
+.ac-count { font-family: 'JetBrains Mono', monospace; font-size: 2rem; font-weight: 700; color: var(--red); background: var(--red-dim); border: 1px solid rgba(248,113,113,.3); padding: 10px 28px; border-radius: 12px; }
+
+main { flex: 1; display: flex; justify-content: center; padding: 0 16px 120px; }
+#startScreen, #quizScreen, #resultScreen { width: 100%; max-width: 720px; }
+.hidden { display: none !important; }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 32px 28px; margin-bottom: 20px; }
+.card-accent { border-color: rgba(79,142,247,.2); background: linear-gradient(145deg, var(--surface), rgba(79,142,247,.04)); }
+
+/* ── HERO ── */
+.hero-wrap { padding: 56px 0 8px; text-align: center; }
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 9px;
+  font-size: .7rem; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--accent); font-family: 'JetBrains Mono', monospace; font-weight: 500; margin-bottom: 22px;
+  background: var(--accent-dim); border: 1px solid rgba(79,142,247,.22); padding: 7px 16px 7px 13px; border-radius: 50px;
+}
+.hero-eyebrow i { font-size: .68rem; }
+.hero-title { font-family: 'Fraunces', serif; font-size: 2.5rem; line-height: 1.16; color: var(--ink); margin-bottom: 16px; font-weight: 600; letter-spacing: -.5px; }
+.hero-title span { color: var(--accent); font-style: italic; }
+.hero-desc { color: var(--ink2); font-size: .98rem; line-height: 1.75; max-width: 480px; margin: 0 auto 30px; }
+
+.hero-stats { display: flex; align-items: center; justify-content: center; gap: 0; margin-bottom: 36px; flex-wrap: wrap; }
+.hero-stat { padding: 0 26px; text-align: center; }
+.hero-stat-num { font-family: 'JetBrains Mono', monospace; font-size: 1.9rem; font-weight: 700; color: var(--ink); line-height: 1; }
+.hero-stat-num i { font-size: 1.1rem; color: var(--accent); margin-right: 4px; }
+.hero-stat-label { font-size: .66rem; color: var(--ink3); text-transform: uppercase; letter-spacing: 1.8px; margin-top: 7px; font-weight: 500; }
+.hero-stat-div { width: 1px; height: 38px; background: var(--border); flex-shrink: 0; }
+
+/* ── SECTION TILES ── */
+.section-tiles { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 36px; }
+.section-tile { background: var(--surface2); border: 1px solid var(--border); border-radius: 14px; padding: 18px 14px; text-align: center; transition: border-color .2s, transform .2s; }
+.section-tile:hover { border-color: rgba(79,142,247,.3); transform: translateY(-2px); }
+.section-tile-icon { width: 40px; height: 40px; margin: 0 auto 10px; border-radius: 12px; background: var(--accent-dim); border: 1px solid rgba(79,142,247,.22); display: flex; align-items: center; justify-content: center; color: var(--accent); font-size: 1rem; }
+.section-tile-name { font-size: .82rem; font-weight: 700; color: var(--ink); margin-bottom: 3px; }
+.section-tile-meta { font-size: .68rem; color: var(--ink3); font-family: 'JetBrains Mono', monospace; }
+
+/* ── HOW IT WORKS ── */
+.section-heading { display: flex; align-items: center; gap: 12px; margin: 40px 0 18px; }
+.section-heading-icon { width: 34px; height: 34px; border-radius: 10px; background: var(--accent-dim); border: 1px solid rgba(79,142,247,.22); display: flex; align-items: center; justify-content: center; color: var(--accent); font-size: .85rem; flex-shrink: 0; }
+.section-heading-text { font-family: 'Fraunces', serif; font-size: 1.25rem; color: var(--ink); font-weight: 600; }
+
+.flow-grid { display: grid; gap: 10px; }
+.flow-item { display: flex; gap: 16px; align-items: flex-start; padding: 16px 18px; background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; }
+.flow-icon { width: 38px; height: 38px; border-radius: 11px; background: linear-gradient(135deg, #4f8ef7, #7c6fff); display: flex; align-items: center; justify-content: center; color: #fff; font-size: .85rem; flex-shrink: 0; margin-top: 1px; }
+.flow-body { flex: 1; }
+.flow-title { font-size: .9rem; font-weight: 700; color: var(--ink); margin-bottom: 3px; }
+.flow-text { font-size: .84rem; color: var(--ink2); line-height: 1.6; }
+
+/* ── FORMAT BREAKDOWN ── */
+.format-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.format-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 14px; padding: 20px 18px; }
+.format-icon-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.format-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: .9rem; flex-shrink: 0; }
+.format-icon.mc { background: var(--accent-dim); border: 1px solid rgba(79,142,247,.22); color: var(--accent); }
+.format-icon.fb { background: rgba(167,139,250,.1); border: 1px solid rgba(167,139,250,.25); color: var(--purple); }
+.format-name { font-size: .88rem; font-weight: 700; color: var(--ink); }
+.format-count { font-size: .68rem; color: var(--ink3); font-family: 'JetBrains Mono', monospace; }
+.format-text { font-size: .82rem; color: var(--ink2); line-height: 1.6; }
+
+.rules-list { display: grid; gap: 8px; margin: 0; }
+.rule-item { display: flex; gap: 14px; align-items: flex-start; font-size: .87rem; color: var(--ink2); line-height: 1.55; padding: 14px 16px; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; }
+.rule-icon { width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0; background: var(--accent-dim); border: 1px solid rgba(79,142,247,.2); display: flex; align-items: center; justify-content: center; color: var(--accent); font-size: .78rem; margin-top: 1px; }
+.rule-text { flex: 1; padding-top: 3px; }
+.rule-text strong { color: var(--ink); }
+
+.gate-box { border: 1px solid rgba(79,142,247,.2); border-radius: var(--r); padding: 24px; background: linear-gradient(145deg, rgba(79,142,247,.05), transparent); margin: 0; }
+.gate-label-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.gate-label-icon { width: 30px; height: 30px; border-radius: 9px; background: var(--accent-dim); border: 1px solid rgba(79,142,247,.22); display: flex; align-items: center; justify-content: center; color: var(--accent); font-size: .8rem; flex-shrink: 0; }
+.gate-label { font-size: .92rem; color: var(--ink); font-weight: 700; }
+.gate-sub { font-size: .8rem; color: var(--ink3); margin: -10px 0 16px 40px; }
+.gate-links { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+.gate-link { flex: 1; min-width: 160px; display: flex; align-items: center; gap: 10px; padding: 13px 16px; border-radius: 12px; border: 1px solid var(--border2); background: var(--surface2); text-decoration: none; color: var(--ink); font-size: .88rem; font-weight: 600; transition: border-color .15s, background .15s; position: relative; }
+.gate-link:hover { border-color: rgba(79,142,247,.35); background: var(--surface3); }
+.gate-link.joined { border-color: var(--teal); }
+.gate-link .gl-icon { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(79,142,247,.1); font-size: 1rem; flex-shrink: 0; color: var(--accent); }
+.gate-link.joined .gl-icon { background: rgba(45,212,191,.15); color: var(--teal); }
+.gl-check { position: absolute; top: 8px; right: 10px; color: var(--teal); font-size: .8rem; opacity: 0; transition: opacity .15s; }
+.gate-link.joined .gl-check { opacity: 1; }
+.gate-status { display: flex; align-items: center; gap: 8px; font-size: .83rem; color: var(--ink3); }
+.gate-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border2); flex-shrink: 0; transition: background .2s; }
+.gate-status.ok .gate-dot { background: var(--teal); }
+.gate-status.ok { color: var(--teal); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: linear-gradient(135deg, #4f8ef7, #7c6fff); color: #fff; border: none; padding: 14px 28px; border-radius: 50px; font-weight: 700; font-size: .95rem; cursor: pointer; letter-spacing: .3px; font-family: 'Outfit', sans-serif; transition: transform .15s, box-shadow .15s, opacity .2s; }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(79,142,247,.3); }
+.btn:disabled { opacity: .3; cursor: not-allowed; transform: none; box-shadow: none; }
+.btn-ghost { background: transparent; color: var(--accent); border: 1px solid var(--border2); padding: 12px 22px; border-radius: 50px; font-weight: 600; font-size: .9rem; cursor: pointer; font-family: 'Outfit', sans-serif; transition: border-color .15s, background .15s; display: inline-flex; align-items: center; gap: 8px; }
+.btn-ghost:hover { background: var(--accent-glow); border-color: rgba(79,142,247,.35); }
+.btn-ghost:disabled { opacity: .35; cursor: not-allowed; }
+
+.begin-footer { text-align: center; margin-top: 8px; }
+.begin-hint { font-size: .76rem; color: var(--ink3); margin-top: 14px; display: flex; align-items: center; justify-content: center; gap: 7px; }
+
+#progressWrap { display: flex; flex-direction: column; gap: 12px; margin-bottom: 22px; padding-top: 28px; }
+.progress-bar-track { height: 4px; background: var(--border); border-radius: 4px; overflow: hidden; }
+.progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 4px; transition: width .3s; }
+.section-dots-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.section-label { font-size: .65rem; letter-spacing: 2px; text-transform: uppercase; color: var(--ink3); font-family: 'JetBrains Mono', monospace; min-width: 120px; display: flex; align-items: center; gap: 6px; }
+.dots-group { display: flex; gap: 5px; flex-wrap: wrap; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--border2); cursor: pointer; transition: background .15s, transform .1s; }
+.dot:hover { transform: scale(1.35); }
+.dot.answered { background: rgba(79,142,247,.4); border: 1px solid var(--accent); }
+.dot.current { background: var(--accent); box-shadow: 0 0 0 3px rgba(79,142,247,.25); }
+.dot.correct { background: var(--green); }
+.dot.wrong { background: var(--red); }
+
+.q-meta { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.q-section-tag { font-size: .68rem; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); font-family: 'JetBrains Mono', monospace; font-weight: 600; background: var(--accent-dim); padding: 4px 10px; border-radius: 20px; border: 1px solid rgba(79,142,247,.2); display: inline-flex; align-items: center; gap: 6px; }
+.q-counter { font-size: .78rem; color: var(--ink3); font-family: 'JetBrains Mono', monospace; }
+.q-type-tag { font-size: .65rem; color: var(--purple); background: rgba(167,139,250,.1); border: 1px solid rgba(167,139,250,.25); padding: 3px 9px; border-radius: 20px; font-family: 'JetBrains Mono', monospace; margin-left: 6px; display: inline-flex; align-items: center; gap: 5px; }
+
+.q-text { font-size: 1.15rem; line-height: 1.65; color: var(--ink); margin: 0 0 26px; animation: fadeUp .25s ease; font-family: 'Fraunces', serif; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)} }
+
+.opt { display: flex; align-items: flex-start; gap: 14px; padding: 15px 18px; border-radius: 12px; border: 1px solid var(--border2); margin-bottom: 10px; background: var(--surface2); cursor: pointer; transition: border-color .15s, background .15s, transform .1s; }
+.opt:hover { border-color: rgba(79,142,247,.35); background: var(--surface3); transform: translateX(3px); }
+.opt.selected { border-color: var(--accent); background: var(--accent-dim); }
+.opt.correct { border-color: var(--green); background: var(--green-dim); }
+.opt.wrong { border-color: var(--red); background: var(--red-dim); }
+.opt-letter { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border2); display: flex; align-items: center; justify-content: center; font-size: .75rem; font-weight: 700; color: var(--ink3); flex-shrink: 0; font-family: 'JetBrains Mono', monospace; transition: all .15s; margin-top: 1px; }
+.opt.selected .opt-letter { background: var(--accent); color: #fff; border-color: var(--accent); }
+.opt.correct .opt-letter { background: var(--green); color: #fff; border-color: var(--green); }
+.opt.wrong .opt-letter { background: var(--red); color: #fff; border-color: var(--red); }
+.opt-text { font-size: .93rem; line-height: 1.55; padding-top: 3px; }
+
+.fill-wrap { margin-bottom: 16px; }
+.fill-input {
+  width: 100%; padding: 14px 18px;
+  background: var(--surface2); border: 1px solid var(--border2);
+  border-radius: 12px; color: var(--ink); font-size: 1rem;
+  font-family: 'Outfit', sans-serif; outline: none;
+  transition: border-color .2s;
+}
+.fill-input:focus { border-color: var(--accent); }
+.fill-input.correct { border-color: var(--green); background: var(--green-dim); }
+.fill-input.wrong { border-color: var(--red); background: var(--red-dim); }
+.fill-hint { font-size: .75rem; color: var(--ink3); margin-top: 8px; font-style: italic; display: flex; align-items: center; gap: 6px; }
+
+.nav-row { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; gap: 8px; }
+.nav-left, .nav-right { display: flex; gap: 8px; }
+.kbd-hint { text-align: center; font-size: .68rem; color: var(--ink3); margin-top: 14px; font-family: 'JetBrains Mono', monospace; letter-spacing: .5px; }
+.kbd-hint kbd { background: var(--surface3); border: 1px solid var(--border2); border-radius: 4px; padding: 1px 6px; font-family: 'JetBrains Mono', monospace; }
+
+.result-hero { text-align: center; padding: 26px 0 22px; border-bottom: 1px solid var(--border); margin-bottom: 26px; }
+.result-ring { display: inline-flex; align-items: center; justify-content: center; width: 124px; height: 124px; border-radius: 50%; border: 3px solid var(--accent); background: var(--accent-dim); margin-bottom: 16px; position: relative; }
+.result-ring::after { content: ''; position: absolute; inset: -8px; border-radius: 50%; border: 1px solid rgba(79,142,247,.15); }
+.result-score { font-family: 'JetBrains Mono', monospace; font-size: 2.4rem; font-weight: 700; color: var(--accent); }
+.result-of { font-size: .8rem; color: var(--ink3); margin-top: 2px; }
+.result-pct { font-family: 'Fraunces', serif; font-size: 1.5rem; color: var(--ink); margin-bottom: 6px; }
+.result-msg { color: var(--ink2); font-size: .9rem; line-height: 1.6; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+
+.breakdown-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px,1fr)); gap: 12px; margin-bottom: 26px; }
+.bd-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
+.bd-name { font-size: .65rem; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); font-family: 'JetBrains Mono', monospace; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+.bd-score { font-size: 1.5rem; font-weight: 800; color: var(--ink); font-family: 'JetBrains Mono', monospace; }
+.bd-total { font-size: .75rem; color: var(--ink3); }
+.bd-bar { height: 3px; background: var(--border); border-radius: 3px; margin-top: 12px; overflow: hidden; }
+.bd-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .8s; }
+
+.review-section-title { font-family: 'Fraunces', serif; font-size: 1.15rem; color: var(--ink); border-bottom: 1px solid var(--border); padding-bottom: 12px; margin: 22px 0 16px; display: flex; align-items: center; gap: 10px; }
+.review-item { border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; margin-bottom: 12px; background: var(--surface2); }
+.review-item.right { border-left: 3px solid var(--green); }
+.review-item.miss { border-left: 3px solid var(--red); }
+.ri-q { font-size: .92rem; color: var(--ink); margin-bottom: 10px; line-height: 1.6; }
+.ri-section { font-size: .65rem; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); font-family: 'JetBrains Mono', monospace; margin-bottom: 5px; display: flex; align-items: center; gap: 6px; }
+.ri-ans { font-size: .84rem; margin-top: 5px; display: flex; align-items: flex-start; gap: 7px; }
+.ri-ans.right { color: var(--green); }
+.ri-ans.wrong { color: var(--red); }
+.ri-ans.correct-reveal { color: var(--teal); }
+
+.explain-btn { display: flex; align-items: center; justify-content: space-between; width: 100%; background: none; border: 1px solid var(--border); border-radius: 9px; padding: 10px 16px; font-size: .82rem; color: var(--ink3); cursor: pointer; font-family: 'Outfit', sans-serif; margin-top: 14px; transition: border-color .15s, color .15s; }
+.explain-btn:hover { border-color: var(--border2); color: var(--ink); }
+.explain-btn.open { border-color: rgba(79,142,247,.3); color: var(--accent); }
+.explain-arrow { font-size: .65rem; transition: transform .2s; }
+.explain-btn.open .explain-arrow { transform: rotate(180deg); }
+.explain-box { display: none; margin-top: 12px; padding: 16px 18px; background: rgba(79,142,247,.04); border: 1px solid rgba(79,142,247,.12); border-radius: 10px; font-size: .85rem; line-height: 1.7; color: var(--ink2); }
+.explain-box.open { display: block; animation: fadeUp .2s ease; }
+.ex-step { margin-bottom: 14px; }
+.ex-step:last-child { margin-bottom: 0; }
+.ex-step-label { font-size: .65rem; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); font-family: 'JetBrains Mono', monospace; margin-bottom: 5px; display: flex; align-items: center; gap: 6px; }
+.ex-step-body { color: #c0d4f4; line-height: 1.9; font-size: .85rem; }
+
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--red-dim); border: 1px solid rgba(248,113,113,.4); color: #fca5a5; padding: 12px 20px; border-radius: 50px; font-size: .85rem; font-weight: 600; z-index: 200; display: flex; align-items: center; gap: 8px; animation: toastIn .25s ease; white-space: nowrap; }
+@keyframes toastIn { from{opacity:0;transform:translateX(-50%) translateY(12px)}to{opacity:1;transform:translateX(-50%) translateY(0)} }
+
+footer { text-align: center; font-size: .7rem; color: var(--ink3); padding: 18px; border-top: 1px solid var(--border); letter-spacing: .5px; font-family: 'JetBrains Mono', monospace; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+footer i { color: var(--accent); }
+
+/* ── DTZ CALCULATOR ── */
+.calc-fab {
+  position: fixed; right: 20px; bottom: 20px; z-index: 480;
+  width: 56px; height: 56px; border-radius: 50%;
+  background: linear-gradient(135deg, #4f8ef7, #7c6fff);
+  color: #fff; border: none; font-size: 1.2rem; cursor: pointer;
+  box-shadow: 0 10px 30px rgba(79,142,247,.35), 0 2px 8px rgba(0,0,0,.3);
+  display: flex; align-items: center; justify-content: center;
+  transition: transform .15s, box-shadow .15s;
+}
+.calc-fab:hover { transform: translateY(-2px) scale(1.04); box-shadow: 0 14px 36px rgba(79,142,247,.45); }
+.calc-fab.hidden { display: none !important; }
+
+.calc-backdrop {
+  position: fixed; inset: 0; z-index: 485;
+  background: rgba(6,7,11,.55);
+  backdrop-filter: blur(3px);
+}
+.calc-backdrop.hidden { display: none !important; }
+
+.calc-panel {
+  position: fixed; left: 50%; top: 50%; z-index: 490;
+  transform: translate(-50%, -50%);
+  width: min(92vw, 380px);
+  height: min(85vh, 620px);
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 24px);
+  background: rgba(13,15,22,.99);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(79,142,247,.35);
+  border-radius: 22px;
+  box-shadow: 0 30px 80px rgba(0,0,0,.65), 0 0 0 1px rgba(79,142,247,.08), 0 4px 24px rgba(79,142,247,.15);
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  animation: calcIn .18s ease;
+}
+.calc-panel.hidden { display: none !important; }
+.calc-panel.dragged { transform: none; }
+@keyframes calcIn { from{opacity:0;transform:translate(-50%,-46%) scale(.94);} to{opacity:1;transform:translate(-50%,-50%) scale(1);} }
+
+.calc-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 16px; border-bottom: 1px solid var(--border);
+  background: linear-gradient(135deg, rgba(79,142,247,.16), rgba(124,111,255,.1));
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  flex-shrink: 0;
+  border-radius: 22px 22px 0 0;
+}
+.calc-header:active { cursor: grabbing; }
+.calc-header-title { font-size: .85rem; font-weight: 800; color: var(--ink); display: flex; align-items: center; gap: 8px; font-family: 'Outfit', sans-serif; letter-spacing: .5px; }
+.calc-header-title i { color: var(--accent); }
+.calc-close-btn { background: none; border: none; color: var(--ink3); font-size: 1rem; cursor: pointer; width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; transition: background .15s, color .15s; }
+.calc-close-btn:hover { background: var(--surface3); color: var(--ink); }
+
+.calc-mode-row { display: flex; gap: 6px; padding: 8px 12px 0; }
+.calc-mode-btn { flex: 1; font-size: .65rem; font-family: 'JetBrains Mono', monospace; letter-spacing: 1px; padding: 5px 0; border-radius: 7px; border: 1px solid var(--border2); background: var(--surface2); color: var(--ink3); cursor: pointer; transition: all .15s; }
+.calc-mode-btn.active { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+
+.calc-display { padding: 14px 16px 10px; text-align: right; }
+.calc-expr { font-family: 'JetBrains Mono', monospace; font-size: .78rem; color: var(--ink3); min-height: 16px; word-break: break-all; letter-spacing: .3px; }
+.calc-result { font-family: 'JetBrains Mono', monospace; font-size: 1.7rem; font-weight: 700; color: var(--ink); margin-top: 4px; word-break: break-all; line-height: 1.2; }
+.calc-result.err { color: var(--red); font-size: 1.1rem; }
+
+.calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; padding: 10px 14px 16px; flex: 1; align-content: start; }
+.calc-btn {
+  border: 1px solid var(--border2); background: var(--surface2); color: var(--ink);
+  font-family: 'JetBrains Mono', monospace; font-size: 1rem; font-weight: 600;
+  border-radius: 12px; padding: 15px 0; cursor: pointer;
+  transition: background .12s, border-color .12s, transform .08s;
+  user-select: none;
+}
+.calc-btn:active { transform: scale(.94); }
+.calc-btn:hover { border-color: rgba(79,142,247,.35); background: var(--surface3); }
+.calc-btn.op { color: var(--accent); background: var(--accent-dim); border-color: rgba(79,142,247,.22); }
+.calc-btn.fn { color: var(--purple); font-size: .85rem; }
+.calc-btn.clear { color: var(--red); }
+.calc-btn.equals { background: linear-gradient(135deg, #4f8ef7, #7c6fff); color: #fff; border: none; grid-column: span 1; }
+
+.calc-mode-row { flex-shrink: 0; }
+.calc-display { flex-shrink: 0; }
+
+@media(max-width:640px){
+  .calc-fab { right: 16px; bottom: 16px; }
+}
+
+@media(max-width:500px){
+  .card { padding: 22px 16px; }
+  .hero-wrap { padding: 38px 0 4px; }
+  .hero-title { font-size: 1.85rem; }
+  .hero-desc { font-size: .9rem; }
+  .hero-stats { gap: 0; }
+  .hero-stat { padding: 0 14px; }
+  .hero-stat-div { height: 30px; }
+  .q-text { font-size: 1rem; }
+  .section-tiles { grid-template-columns: 1fr; gap: 10px; }
+  .format-grid { grid-template-columns: 1fr; }
+  .breakdown-grid { grid-template-columns: repeat(2,1fr); }
+  .section-dots-row { flex-direction: column; align-items: flex-start; }
+  .topbar { padding: 12px 16px; }
+  .gate-sub { margin-left: 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- ANTI-CHEAT OVERLAY -->
+<div id="antiCheatOverlay">
+  <i class="fa-solid fa-ban ac-icon"></i>
+  <div class="ac-title">Tab Switch Detected</div>
+  <div class="ac-body">Switching tabs during the quiz resets and reshuffles all questions to ensure fairness.</div>
+  <div class="ac-count" id="acCount">Restarting…</div>
+  <div style="font-size:.8rem;color:var(--ink3)"><i class="fa-solid fa-arrow-turn-up" style="margin-right:6px;"></i>Return to this tab and wait for the countdown.</div>
+</div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="brand">
+    <span class="brand-badge">DTZ TRIO</span>
+    <div>
+      <div class="brand-sub"><i class="fa-solid fa-dna" style="margin-right:5px;"></i>BIO 102 · General Biology</div>
+    </div>
+  </div>
+  <div id="timer" class="hidden"><i class="fa-regular fa-clock"></i><span id="timerText">120:00</span></div>
+</div>
+
+<main>
+
+<!-- START SCREEN -->
+<div id="startScreen">
+
+  <!-- HERO -->
+  <div class="hero-wrap">
+    <div class="hero-eyebrow"><i class="fa-solid fa-dna"></i> BIO 102 Practice Quiz</div>
+    <h1 class="hero-title">General Biology,<br><span>tested properly.</span></h1>
+    <p class="hero-desc">151 questions compiled from real BIO 102 material — Microbiology (bacteria, fungi &amp; viruses), Plants &amp; Animals, and a full set of Past Questions. Shuffled every attempt, timed at 120 minutes, with full explanations waiting on the other side.</p>
+
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-num"><i class="fa-solid fa-list-check"></i>151</div>
+        <div class="hero-stat-label">Questions</div>
+      </div>
+      <div class="hero-stat-div"></div>
+      <div class="hero-stat">
+        <div class="hero-stat-num"><i class="fa-solid fa-hourglass-half"></i>120</div>
+        <div class="hero-stat-label">Minutes</div>
+      </div>
+      <div class="hero-stat-div"></div>
+      <div class="hero-stat">
+        <div class="hero-stat-num"><i class="fa-solid fa-layer-group"></i>3</div>
+        <div class="hero-stat-label">Topics</div>
+      </div>
+    </div>
+
+    <div class="section-tiles">
+      <div class="section-tile">
+        <div class="section-tile-icon"><i class="fa-solid fa-bacterium"></i></div>
+        <div class="section-tile-name">Microbiology</div>
+        <div class="section-tile-meta">Bacteria · Fungi · Viruses</div>
+      </div>
+      <div class="section-tile">
+        <div class="section-tile-icon"><i class="fa-solid fa-seedling"></i></div>
+        <div class="section-tile-name">Plants &amp; Animals</div>
+        <div class="section-tile-meta">Adaptations · Physiology · Reproduction</div>
+      </div>
+      <div class="section-tile">
+        <div class="section-tile-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+        <div class="section-tile-name">Past Questions</div>
+        <div class="section-tile-meta">51-Question Exam Set</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <div class="section-heading">
+    <div class="section-heading-icon"><i class="fa-solid fa-gears"></i></div>
+    <div class="section-heading-text">How the quiz runs</div>
+  </div>
+  <div class="flow-grid">
+    <div class="flow-item">
+      <div class="flow-icon"><i class="fa-solid fa-shuffle"></i></div>
+      <div class="flow-body">
+        <div class="flow-title">Fresh order every session</div>
+        <div class="flow-text">All 151 questions are reshuffled each time you start, so memorizing answer positions won't help — you have to actually know the material.</div>
+      </div>
+    </div>
+    <div class="flow-item">
+      <div class="flow-icon"><i class="fa-solid fa-eye"></i></div>
+      <div class="flow-body">
+        <div class="flow-title">Stay on this tab</div>
+        <div class="flow-text">Switching tabs or apps mid-quiz triggers a 20-second countdown, then resets and reshuffles everything. This keeps the practice honest.</div>
+      </div>
+    </div>
+    <div class="flow-item">
+      <div class="flow-icon"><i class="fa-solid fa-stopwatch"></i></div>
+      <div class="flow-body">
+        <div class="flow-title">120-minute countdown</div>
+        <div class="flow-text">The timer starts the moment you press Begin and auto-submits your quiz at zero, whatever state it's in.</div>
+      </div>
+    </div>
+    <div class="flow-item">
+      <div class="flow-icon"><i class="fa-solid fa-compass"></i></div>
+      <div class="flow-body">
+        <div class="flow-title">Jump around freely</div>
+        <div class="flow-text">Tap any dot in the progress tracker to revisit or skip ahead, or use the arrow keys on desktop. Nothing locks once answered.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FORMAT / CALCULATOR -->
+  <div class="section-heading">
+    <div class="section-heading-icon"><i class="fa-solid fa-pen-ruler"></i></div>
+    <div class="section-heading-text">Format &amp; tools</div>
+  </div>
+  <div class="format-grid">
+    <div class="format-card">
+      <div class="format-icon-row">
+        <div class="format-icon mc"><i class="fa-solid fa-list-ul"></i></div>
+        <div>
+          <div class="format-name">Multiple choice</div>
+          <div class="format-count">All 151 questions</div>
+        </div>
+      </div>
+      <div class="format-text">Pick one of four options. Use keys <strong style="color:var(--ink)">1–4</strong> on desktop to select instantly.</div>
+    </div>
+    <div class="format-card">
+      <div class="format-icon-row">
+        <div class="format-icon fb"><i class="fa-solid fa-calculator"></i></div>
+        <div>
+          <div class="format-name">DTZ Calculator</div>
+          <div class="format-count">Available every question</div>
+        </div>
+      </div>
+      <div class="format-text">Tap the floating calculator button any time you need to work through a quick calculation without leaving the question.</div>
+    </div>
+  </div>
+
+  <!-- RULES -->
+  <div class="section-heading">
+    <div class="section-heading-icon"><i class="fa-solid fa-clipboard-list"></i></div>
+    <div class="section-heading-text">Before you begin</div>
+  </div>
+  <div class="rules-list">
+    <div class="rule-item">
+      <span class="rule-icon"><i class="fa-solid fa-layer-group"></i></span>
+      <span class="rule-text">Questions are drawn from <strong>Microbiology</strong>, <strong>Plants &amp; Animals</strong>, and a full <strong>Past Questions</strong> set.</span>
+    </div>
+    <div class="rule-item">
+      <span class="rule-icon"><i class="fa-solid fa-dice"></i></span>
+      <span class="rule-text">Order is <strong>shuffled every session</strong> — no two attempts look the same.</span>
+    </div>
+    <div class="rule-item">
+      <span class="rule-icon"><i class="fa-solid fa-triangle-exclamation"></i></span>
+      <span class="rule-text"><strong>Tab-switching resets the quiz</strong> after a 20-second countdown and reshuffles everything.</span>
+    </div>
+    <div class="rule-item">
+      <span class="rule-icon"><i class="fa-solid fa-hourglass-end"></i></span>
+      <span class="rule-text">A <strong>120-minute timer</strong> starts on Begin and auto-submits at zero.</span>
+    </div>
+    <div class="rule-item">
+      <span class="rule-icon"><i class="fa-solid fa-circle-dot"></i></span>
+      <span class="rule-text">Tap any dot to jump between questions. Use <strong>← →</strong> on desktop.</span>
+    </div>
+    <div class="rule-item">
+      <span class="rule-icon"><i class="fa-solid fa-calculator"></i></span>
+      <span class="rule-text">A floating <strong>DTZ Calculator</strong> is available during the quiz for every computation question.</span>
+    </div>
+    <div class="rule-item">
+      <span class="rule-icon"><i class="fa-solid fa-flag-checkered"></i></span>
+      <span class="rule-text">You must answer at least <strong>60 questions</strong> before submitting.</span>
+    </div>
+  </div>
+
+  <!-- GATE -->
+  <div class="section-heading">
+    <div class="section-heading-icon"><i class="fa-solid fa-unlock-keyhole"></i></div>
+    <div class="section-heading-text">Unlock the quiz</div>
+  </div>
+  <div class="gate-box">
+    <div class="gate-label-row">
+      <span class="gate-label-icon"><i class="fa-solid fa-people-group"></i></span>
+      <span class="gate-label">Join DTZ Trio to continue</span>
+    </div>
+    <div class="gate-sub">Tap both links below, then come back here to begin.</div>
+    <div class="gate-links">
+      <a class="gate-link" id="joinChannel" href="https://whatsapp.com/channel/0029Vb7UyiS8F2pHPr4zXb1d" target="_blank" rel="noopener">
+        <span class="gl-icon"><i class="fa-solid fa-bullhorn"></i></span>DTZ Trio Channel
+        <span class="gl-check"><i class="fa-solid fa-circle-check"></i></span>
+      </a>
+      <a class="gate-link" id="joinGroup" href="https://chat.whatsapp.com/IivQoADnmHa4WvhQ3Uh6f4" target="_blank" rel="noopener">
+        <span class="gl-icon"><i class="fa-solid fa-comments"></i></span>DTZ Trio Group
+        <span class="gl-check"><i class="fa-solid fa-circle-check"></i></span>
+      </a>
+    </div>
+    <div class="gate-status" id="gateStatus">
+      <span class="gate-dot"></span>
+      <span id="gateText">Tap both links above to unlock the quiz</span>
+    </div>
+  </div>
+
+  <div class="begin-footer">
+    <button class="btn" id="startBtn" disabled style="width:100%;margin-top:22px;font-size:1rem;padding:16px;border-radius:50px;">
+      <i class="fa-solid fa-play"></i> Begin Quiz
+    </button>
+    <div class="begin-hint"><i class="fa-solid fa-shield-halved"></i> Your progress only exists in this session — nothing is saved if you close the tab.</div>
+  </div>
+
+</div><!-- end startScreen -->
+
+<!-- QUIZ SCREEN -->
+<div id="quizScreen" class="hidden">
+  <div id="progressWrap">
+    <div class="progress-bar-track">
+      <div class="progress-bar-fill" id="progressFill"></div>
+    </div>
+    <div class="section-dots-row">
+      <span class="section-label"><i class="fa-solid fa-bacterium"></i>Microbiology</span>
+      <div class="dots-group" id="dotsA"></div>
+    </div>
+    <div class="section-dots-row">
+      <span class="section-label"><i class="fa-solid fa-seedling"></i>Plants &amp; Animals</span>
+      <div class="dots-group" id="dotsB"></div>
+    </div>
+    <div class="section-dots-row">
+      <span class="section-label"><i class="fa-solid fa-graduation-cap"></i>Past Questions</span>
+      <div class="dots-group" id="dotsC"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="q-meta">
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span class="q-section-tag" id="sectionTag"></span>
+        <span class="q-type-tag hidden" id="typeTag"><i class="fa-solid fa-pen"></i> Fill-in</span>
+      </div>
+      <span class="q-counter" id="qCounter"></span>
+    </div>
+    <div class="q-text" id="qText"></div>
+    <div id="optsWrap"></div>
+    <div class="nav-row">
+      <div class="nav-left">
+        <button class="btn-ghost" id="backBtn"><i class="fa-solid fa-arrow-left"></i> Back</button>
+      </div>
+      <div class="nav-right">
+        <button class="btn" id="nextBtn">Next <i class="fa-solid fa-arrow-right"></i></button>
+        <button class="btn hidden" id="finishBtn"><i class="fa-solid fa-check"></i> Submit Quiz</button>
+      </div>
+    </div>
+    <div class="kbd-hint">Keyboard: <kbd>&larr;</kbd> <kbd>&rarr;</kbd> to navigate &nbsp;·&nbsp; <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> to select</div>
+  </div>
+</div>
+
+<!-- RESULT SCREEN -->
+<div id="resultScreen" class="hidden">
+  <div class="card">
+    <div class="result-hero">
+      <div class="result-ring">
+        <div>
+          <div class="result-score" id="resultScore">0</div>
+          <div class="result-of">/ 151</div>
+        </div>
+      </div>
+      <div class="result-pct" id="resultPct"></div>
+      <div class="result-msg" id="resultMsg"></div>
+    </div>
+    <div class="breakdown-grid" id="breakdownGrid"></div>
+    <div class="review-section-title"><i class="fa-solid fa-magnifying-glass"></i> Question Review</div>
+    <div id="reviewList"></div>
+    <button class="btn" id="retryBtn" style="width:100%;margin-top:22px;font-size:1rem;padding:16px;border-radius:50px;">
+      <i class="fa-solid fa-rotate-right"></i> Retake Quiz (New Shuffle)
+    </button>
+  </div>
+</div>
+
+</main>
+
+<!-- CALCULATOR -->
+<button class="calc-fab hidden" id="calcFab" aria-label="Open calculator"><i class="fa-solid fa-calculator"></i></button>
+<div class="calc-backdrop hidden" id="calcBackdrop"></div>
+<div class="calc-panel hidden" id="calcPanel">
+  <div class="calc-header" id="calcHeader">
+    <span class="calc-header-title"><i class="fa-solid fa-up-down-left-right"></i> DTZ CALCULATOR</span>
+    <button class="calc-close-btn" id="calcClose"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="calc-mode-row">
+    <button class="calc-mode-btn active" id="calcModeDeg">DEG</button>
+    <button class="calc-mode-btn" id="calcModeRad">RAD</button>
+  </div>
+  <div class="calc-display">
+    <div class="calc-expr" id="calcExpr">&nbsp;</div>
+    <div class="calc-result" id="calcResult">0</div>
+  </div>
+  <div class="calc-grid" id="calcGrid"></div>
+</div>
+
+<footer><i class="fa-solid fa-dna"></i> DTZ TRIO &nbsp;·&nbsp; BIO 102 General Biology &nbsp;·&nbsp; Federal University of Technology, Minna</footer>
+
+<script>
+// ── ALL QUESTIONS ──
+const RAW_QUESTIONS = {
+
+  microbiology: [
+    {type:'mcq', q:"Which characteristic distinguishes bacteria from fungi?",
+     opts:["Presence of cell wall","Presence of cytoplasm","Absence of a true nucleus","Presence of DNA"], ans:2,
+     explain:[{l:"Answer",b:"Bacteria are prokaryotes and lack a membrane-bound nucleus, whereas fungi are eukaryotes and possess a true nucleus."}]},
+
+    {type:'mcq', q:"The bacterial cell wall is mainly composed of:",
+     opts:["Cellulose","Chitin","Peptidoglycan","Lignin"], ans:2,
+     explain:[{l:"Answer",b:"Peptidoglycan is unique to bacterial cell walls and provides structural support."}]},
+
+    {type:'mcq', q:"Which structure protects some bacteria from harsh environmental conditions and immune attack?",
+     opts:["Ribosome","Capsule","Plasmid","Flagellum"], ans:1,
+     explain:[{l:"Answer",b:"The capsule surrounds some bacteria and provides protection against desiccation and phagocytosis."}]},
+
+    {type:'mcq', q:"Which bacterial shape is represented by Vibrio cholerae?",
+     opts:["Spherical","Rod-shaped","Spiral","Comma-shaped"], ans:3,
+     explain:[{l:"Answer",b:"Vibrio species possess a curved, comma-like appearance."}]},
+
+    {type:'mcq', q:"Gram-positive bacteria appear purple after Gram staining because they:",
+     opts:["Have no cell wall","Retain crystal violet stain","Absorb safranin only","Lack peptidoglycan"], ans:1,
+     explain:[{l:"Answer",b:"Their thick peptidoglycan layer traps the crystal violet-iodine complex."}]},
+
+    {type:'mcq', q:"Which bacterium can grow in both the presence and absence of oxygen?",
+     opts:["Clostridium botulinum","Helicobacter pylori","Escherichia coli","Mycobacterium tuberculosis"], ans:2,
+     explain:[{l:"Answer",b:"E. coli is a facultative anaerobe capable of surviving with or without oxygen."}]},
+
+    {type:'mcq', q:"Which bacterial group obtains energy from sunlight?",
+     opts:["Organotrophs","Lithotrophs","Phototrophs","Heterotrophs"], ans:2,
+     explain:[{l:"Answer",b:"Phototrophs use sunlight as their energy source."}]},
+
+    {type:'mcq', q:"Which bacterial genus is well known for producing endospores?",
+     opts:["Vibrio","Streptococcus","Bacillus","Rhizobium"], ans:2,
+     explain:[{l:"Answer",b:"Bacillus species produce resistant endospores that survive adverse conditions."}]},
+
+    {type:'mcq', q:"The fungal body is primarily composed of:",
+     opts:["Flagella","Hyphae","Pili","Cilia"], ans:1,
+     explain:[{l:"Answer",b:"Hyphae are thread-like structures that collectively form the mycelium."}]},
+
+    {type:'mcq', q:"A network of fungal hyphae is called:",
+     opts:["Sporangium","Ascus","Mycelium","Basidium"], ans:2,
+     explain:[{l:"Answer",b:"Mycelium is the vegetative body of most fungi."}]},
+
+    {type:'mcq', q:"Which fungal division includes baker's yeast?",
+     opts:["Basidiomycota","Chytridiomycota","Ascomycota","Zygomycota"], ans:2,
+     explain:[{l:"Answer",b:"Saccharomyces cerevisiae belongs to the sac fungi (Ascomycota)."}]},
+
+    {type:'mcq', q:"Fungi obtain nutrients by:",
+     opts:["Photosynthesis","Chemosynthesis","External digestion and absorption","Ingestion"], ans:2,
+     explain:[{l:"Answer",b:"Fungi secrete enzymes outside the body and absorb digested nutrients."}]},
+
+    {type:'mcq', q:"The symbiotic association between fungi and plant roots is known as:",
+     opts:["Lichen","Mycorrhiza","Parasitism","Mutual exclusion"], ans:1,
+     explain:[{l:"Answer",b:"Mycorrhizae improve water and mineral uptake by plants."}]},
+
+    {type:'mcq', q:"Lichens consist of fungi associated with:",
+     opts:["Mosses only","Ferns only","Algae or cyanobacteria","Bacteria only"], ans:2,
+     explain:[{l:"Answer",b:"The photosynthetic partner supplies food while the fungus provides protection."}]},
+
+    {type:'mcq', q:"Viruses are described as acellular because they:",
+     opts:["Lack DNA","Lack proteins","Are not composed of cells","Cannot infect hosts"], ans:2,
+     explain:[{l:"Answer",b:"Viruses consist only of genetic material enclosed in a protein coat."}]},
+
+    {type:'mcq', q:"Which of the following contains RNA but no DNA?",
+     opts:["Most bacteria","Viruses such as HIV","Fungi","Plants"], ans:1,
+     explain:[{l:"Answer",b:"A virus contains either DNA or RNA, never both simultaneously."}]},
+
+    {type:'mcq', q:"The protein coat surrounding a virus is called:",
+     opts:["Capsule","Capsid","Cell wall","Envelope"], ans:1,
+     explain:[{l:"Answer",b:"The capsid protects the viral genetic material."}]},
+
+    {type:'mcq', q:"Which stage follows viral penetration?",
+     opts:["Release","Assembly","Uncoating","Attachment"], ans:2,
+     explain:[{l:"Answer",b:"After entering the host cell, the viral coat is removed to expose genetic material."}]},
+
+    {type:'mcq', q:"RNA viruses mutate rapidly because:",
+     opts:["They lack genes","Their polymerases lack proofreading ability","They have no proteins","They cannot replicate"], ans:1,
+     explain:[{l:"Answer",b:"Frequent replication errors result in high mutation rates."}]},
+
+    {type:'mcq', q:"Which bacterial identification method amplifies DNA?",
+     opts:["ELISA","Gram staining","PCR","Kirby-Bauer test"], ans:2,
+     explain:[{l:"Answer",b:"PCR copies specific DNA sequences for detection and identification."}]},
+
+    {type:'mcq', q:"Which identification method analyzes bacterial protein fingerprints?",
+     opts:["PCR","MALDI-TOF Mass Spectrometry","Gram stain","ELISA"], ans:1,
+     explain:[{l:"Answer",b:"MALDI-TOF compares protein spectra with database records."}]},
+
+    {type:'mcq', q:"Which fungal stain is commonly used to observe hyphae and spores?",
+     opts:["Safranin","Crystal violet","Lactophenol cotton blue","Methylene blue"], ans:2,
+     explain:[{l:"Answer",b:"It enhances visualization of fungal structures under a microscope."}]},
+
+    {type:'mcq', q:"Which viral diagnostic method directly visualizes viral particles?",
+     opts:["PCR","ELISA","Electron microscopy","Agglutination"], ans:2,
+     explain:[{l:"Answer",b:"Electron microscopes can reveal viral size and shape."}]},
+
+    {type:'mcq', q:"Which test is commonly used to determine bacterial sensitivity to antibiotics?",
+     opts:["Plaque assay","Gram stain","Kirby-Bauer test","KOH preparation"], ans:2,
+     explain:[{l:"Answer",b:"Antibiotic discs are placed on bacterial cultures to observe inhibition zones."}]},
+
+    {type:'mcq', q:"Which technique provides complete genetic information about an organism?",
+     opts:["Gram staining","ELISA","Whole Genome Sequencing","Culture method"], ans:2,
+     explain:[{l:"Answer",b:"WGS reveals the organism's entire DNA sequence and is useful for outbreak tracking and resistance studies."}]},
+
+    {type:'mcq', q:"Which bacterial shape is characteristic of Streptococcus species?",
+     opts:["Rod-shaped","Comma-shaped","Spherical","Spiral"], ans:2,
+     explain:[{l:"Answer",b:"Streptococcus belongs to the cocci group, which are spherical-shaped bacteria that often occur in chains."}]},
+
+    {type:'mcq', q:"Which of the following is an example of a Gram-negative bacterium?",
+     opts:["Bacillus subtilis","Staphylococcus aureus","Escherichia coli","Clostridium botulinum"], ans:2,
+     explain:[{l:"Answer",b:"E. coli possesses a thin peptidoglycan layer and an outer membrane, making it Gram-negative."}]},
+
+    {type:'mcq', q:"Which bacterium is classified as a microaerophile?",
+     opts:["Escherichia coli","Helicobacter pylori","Clostridium botulinum","Bacillus subtilis"], ans:1,
+     explain:[{l:"Answer",b:"Helicobacter pylori grows best in environments containing low oxygen concentrations."}]},
+
+    {type:'mcq', q:"Bacteria that obtain energy from inorganic compounds are called:",
+     opts:["Organotrophs","Phototrophs","Lithotrophs","Saprophytes"], ans:2,
+     explain:[{l:"Answer",b:"Lithotrophs derive energy from inorganic substances such as ammonia and sulfur compounds."}]},
+
+    {type:'mcq', q:"Which bacterium forms a symbiotic relationship with leguminous plants?",
+     opts:["Rhizobium","Salmonella","Vibrio cholerae","Mycobacterium tuberculosis"], ans:0,
+     explain:[{l:"Answer",b:"Rhizobium fixes atmospheric nitrogen in root nodules of legumes."}]},
+
+    {type:'mcq', q:"Which fungal division contains Rhizopus stolonifer?",
+     opts:["Basidiomycota","Zygomycota","Ascomycota","Glomeromycota"], ans:1,
+     explain:[{l:"Answer",b:"Rhizopus stolonifer (black bread mold) is a zygomycete that forms zygospores."}]},
+
+    {type:'mcq', q:"Which fungal division is primarily involved in mycorrhizal associations?",
+     opts:["Glomeromycota","Basidiomycota","Chytridiomycota","Deuteromycota"], ans:0,
+     explain:[{l:"Answer",b:"Members of Glomeromycota form beneficial associations with plant roots."}]},
+
+    {type:'mcq', q:"Mushrooms belong mainly to which fungal division?",
+     opts:["Chytridiomycota","Zygomycota","Basidiomycota","Deuteromycota"], ans:2,
+     explain:[{l:"Answer",b:"Basidiomycota includes mushrooms, puffballs, and bracket fungi."}]},
+
+    {type:'mcq', q:"Which fungal structure produces sexual spores in Ascomycota?",
+     opts:["Basidium","Ascus","Sporangium","Conidium"], ans:1,
+     explain:[{l:"Answer",b:"Sexual spores of Ascomycota develop inside sac-like structures called asci."}]},
+
+    {type:'mcq', q:"Which fungal characteristic provides a large surface area for nutrient absorption?",
+     opts:["Capsule","Flagella","Mycelium","Sporangium"], ans:2,
+     explain:[{l:"Answer",b:"The extensive network of hyphae increases the area available for absorption."}]},
+
+    {type:'mcq', q:"Which Baltimore group contains double-stranded DNA viruses?",
+     opts:["Group I","Group II","Group III","Group IV"], ans:0,
+     explain:[{l:"Answer",b:"Group I viruses possess double-stranded DNA genomes."}]},
+
+    {type:'mcq', q:"Which virus belongs to Baltimore Group III?",
+     opts:["HIV","Rotavirus","Influenza virus","Hepatitis B virus"], ans:1,
+     explain:[{l:"Answer",b:"Rotavirus is a double-stranded RNA virus and belongs to Group III."}]},
+
+    {type:'mcq', q:"Influenza virus belongs to which Baltimore group?",
+     opts:["Group IV","Group V","Group VI","Group VII"], ans:1,
+     explain:[{l:"Answer",b:"Influenza virus possesses negative-sense single-stranded RNA."}]},
+
+    {type:'mcq', q:"Which virus belongs to Baltimore Group VII?",
+     opts:["HIV","Ebola virus","Hepatitis B virus","Rotavirus"], ans:2,
+     explain:[{l:"Answer",b:"Hepatitis B virus is a reverse-transcribing DNA virus."}]},
+
+    {type:'mcq', q:"Which viral structure determines host specificity?",
+     opts:["Ribosome","Cell wall","Surface proteins","Nucleolus"], ans:2,
+     explain:[{l:"Answer",b:"Viral surface proteins recognize and bind to specific receptors on host cells."}]}
+  ],
+
+  plantsAnimals: [
+    {type:'mcq', q:"Which plant characteristic allows growth throughout life?",
+     opts:["Chloroplasts","Meristems","Vacuoles","Stomata"], ans:1,
+     explain:[{l:"Answer",b:"Meristems contain actively dividing cells responsible for continuous growth."}]},
+
+    {type:'mcq', q:"The rigid plant cell wall is primarily made of:",
+     opts:["Chitin","Peptidoglycan","Cellulose","Keratin"], ans:2,
+     explain:[{l:"Answer",b:"Cellulose provides structural strength and support to plant cells."}]},
+
+    {type:'mcq', q:"Which plant response involves growth toward light?",
+     opts:["Thigmotropism","Geotropism","Phototropism","Hydrotropism"], ans:2,
+     explain:[{l:"Answer",b:"Phototropism enables plants to maximize light absorption for photosynthesis."}]},
+
+    {type:'mcq', q:"Which movement is non-directional in plants?",
+     opts:["Tropic movement","Nastic movement","Phototropism","Gravitropism"], ans:1,
+     explain:[{l:"Answer",b:"Nastic movements occur in response to stimuli but are not dependent on stimulus direction."}]},
+
+    {type:'mcq', q:"Which plant adaptation is common in xerophytes?",
+     opts:["Thin cuticle","Large stomata","Thick cuticle","Broad leaves"], ans:2,
+     explain:[{l:"Answer",b:"A thick cuticle reduces water loss through transpiration."}]},
+
+    {type:'mcq', q:"Which photosynthetic pathway is most adapted to desert environments?",
+     opts:["C3","C4","CAM","Calvin"], ans:2,
+     explain:[{l:"Answer",b:"CAM plants open stomata at night, conserving water in dry environments."}]},
+
+    {type:'mcq', q:"Which ecological adaptation helps mangroves survive in saline environments?",
+     opts:["Nitrogen fixation","Salt tolerance","Mimicry","Hibernation"], ans:1,
+     explain:[{l:"Answer",b:"Mangroves possess specialized mechanisms for excluding or removing excess salt."}]},
+
+    {type:'mcq', q:"Which plant adaptation allows climbing plants to respond to touch?",
+     opts:["Phototropism","Gravitropism","Thigmotropism","Hydrotropism"], ans:2,
+     explain:[{l:"Answer",b:"Tendrils coil around supports when stimulated by touch."}]},
+
+    {type:'mcq', q:"Production of chemicals that inhibit neighboring plants is known as:",
+     opts:["Symbiosis","Pollination","Allelopathy","Germination"], ans:2,
+     explain:[{l:"Answer",b:"Some plants release chemicals that suppress competitors."}]},
+
+    {type:'mcq', q:"Which plant adaptation is especially important in flood-prone habitats?",
+     opts:["Thick bark","Spines","Aerenchyma tissue","CAM metabolism"], ans:2,
+     explain:[{l:"Answer",b:"Aerenchyma contains air spaces that facilitate oxygen movement in waterlogged conditions."}]},
+
+    {type:'mcq', q:"Animals are described as heterotrophic because they:",
+     opts:["Produce their own food","Obtain food from other organisms","Absorb nutrients through roots","Carry out photosynthesis"], ans:1,
+     explain:[{l:"Answer",b:"Animals depend on plants or other animals for food because they cannot manufacture their own food."}]},
+
+    {type:'mcq', q:"Which organelle is responsible for energy production in animal cells?",
+     opts:["Chloroplast","Ribosome","Mitochondrion","Vacuole"], ans:2,
+     explain:[{l:"Answer",b:"Mitochondria generate ATP through cellular respiration."}]},
+
+    {type:'mcq', q:"Which feature is absent in animal cells?",
+     opts:["Nucleus","Cytoplasm","Cell membrane","Cell wall"], ans:3,
+     explain:[{l:"Answer",b:"Animal cells lack cell walls and instead possess flexible plasma membranes."}]},
+
+    {type:'mcq', q:"Which characteristic allows animals to respond rapidly to environmental changes?",
+     opts:["Chloroplasts","Meristems","Nervous system","Cell wall"], ans:2,
+     explain:[{l:"Answer",b:"The nervous system coordinates responses to stimuli and controls body activities."}]},
+
+    {type:'mcq', q:"Which ecological adaptation enables animals to blend with their surroundings?",
+     opts:["Migration","Camouflage","Echolocation","Hibernation"], ans:1,
+     explain:[{l:"Answer",b:"Camouflage helps organisms avoid predators or capture prey."}]},
+
+    {type:'mcq', q:"When one harmless animal resembles a harmful species, the adaptation is called:",
+     opts:["Mimicry","Migration","Thermoregulation","Hibernation"], ans:0,
+     explain:[{l:"Answer",b:"Mimicry provides protection by making predators mistake one organism for another."}]},
+
+    {type:'mcq', q:"Which adaptation helps dolphins move efficiently through water?",
+     opts:["Thick fur","Streamlined body","Large ears","Sharp claws"], ans:1,
+     explain:[{l:"Answer",b:"A streamlined body reduces water resistance during swimming."}]},
+
+    {type:'mcq', q:"Seasonal movement of animals from one region to another is called:",
+     opts:["Hibernation","Mimicry","Migration","Estivation"], ans:2,
+     explain:[{l:"Answer",b:"Migration allows animals to access food, breeding sites, or favorable climates."}]},
+
+    {type:'mcq', q:"Which behavioral adaptation helps animals survive harsh winter conditions?",
+     opts:["Camouflage","Hibernation","Mimicry","Phototropism"], ans:1,
+     explain:[{l:"Answer",b:"Hibernation reduces metabolic activity and conserves energy during unfavorable conditions."}]},
+
+    {type:'mcq', q:"Animals that are active mainly at night are described as:",
+     opts:["Diurnal","Arboreal","Nocturnal","Aquatic"], ans:2,
+     explain:[{l:"Answer",b:"Nocturnal behavior helps animals avoid predators and extreme daytime temperatures."}]},
+
+    {type:'mcq', q:"The process of taking food into the body is called:",
+     opts:["Assimilation","Digestion","Ingestion","Absorption"], ans:2,
+     explain:[{l:"Answer",b:"Ingestion is the first stage of nutrition in animals."}]},
+
+    {type:'mcq', q:"Breakdown of complex food substances into simpler forms is known as:",
+     opts:["Absorption","Digestion","Assimilation","Egestion"], ans:1,
+     explain:[{l:"Answer",b:"Digestion converts food into molecules that can be absorbed and utilized."}]},
+
+    {type:'mcq', q:"Movement of digested nutrients into the bloodstream is called:",
+     opts:["Ingestion","Digestion","Assimilation","Absorption"], ans:3,
+     explain:[{l:"Answer",b:"Nutrients pass through the intestinal wall into blood or lymph during absorption."}]},
+
+    {type:'mcq', q:"Removal of undigested food from the digestive tract is known as:",
+     opts:["Excretion","Egestion","Assimilation","Respiration"], ans:1,
+     explain:[{l:"Answer",b:"Egestion involves elimination of food that was not digested."}]},
+
+    {type:'mcq', q:"Which nutrient group is classified as a macronutrient?",
+     opts:["Vitamins","Minerals","Carbohydrates","Trace elements"], ans:2,
+     explain:[{l:"Answer",b:"Carbohydrates, proteins, and fats are macronutrients required in large amounts."}]},
+
+    {type:'mcq', q:"Which type of respiration requires oxygen?",
+     opts:["Fermentation","Anaerobic respiration","Aerobic respiration","Glycolysis only"], ans:2,
+     explain:[{l:"Answer",b:"Aerobic respiration uses oxygen and produces more ATP."}]},
+
+    {type:'mcq', q:"Which respiratory structure is found in insects?",
+     opts:["Lungs","Gills","Tracheal system","Skin"], ans:2,
+     explain:[{l:"Answer",b:"Insects exchange gases through tracheae and spiracles."}]},
+
+    {type:'mcq', q:"Which respiratory organ is characteristic of fish?",
+     opts:["Skin","Lungs","Gills","Tracheae"], ans:2,
+     explain:[{l:"Answer",b:"Gills extract dissolved oxygen from water."}]},
+
+    {type:'mcq', q:"Gas exchange in mammals occurs primarily in the:",
+     opts:["Bronchi","Trachea","Alveoli","Larynx"], ans:2,
+     explain:[{l:"Answer",b:"Alveoli provide a large surface area for oxygen and carbon dioxide exchange."}]},
+
+    {type:'mcq', q:"The oxygen-carrying pigment in human blood is:",
+     opts:["Chlorophyll","Melanin","Hemoglobin","Insulin"], ans:2,
+     explain:[{l:"Answer",b:"Hemoglobin binds oxygen in red blood cells and transports it throughout the body."}]},
+
+    {type:'mcq', q:"Which nitrogenous waste is commonly excreted by aquatic animals?",
+     opts:["Uric acid","Urea","Ammonia","Carbon dioxide"], ans:2,
+     explain:[{l:"Answer",b:"Ammonia is highly toxic but can be rapidly diluted in water."}]},
+
+    {type:'mcq', q:"Which excretory organ is found in vertebrates?",
+     opts:["Flame cells","Contractile vacuoles","Nephridia","Kidneys"], ans:3,
+     explain:[{l:"Answer",b:"Kidneys filter blood and remove metabolic wastes."}]},
+
+    {type:'mcq', q:"Which structure carries urine from the kidneys to the urinary bladder?",
+     opts:["Urethra","Ureter","Nephron","Renal artery"], ans:1,
+     explain:[{l:"Answer",b:"Ureters transport urine from the kidneys to the bladder."}]},
+
+    {type:'mcq', q:"Which reproductive method occurs in Hydra?",
+     opts:["Fragmentation","Binary fission","Budding","Pollination"], ans:2,
+     explain:[{l:"Answer",b:"A new individual develops as an outgrowth from the parent's body."}]},
+
+    {type:'mcq', q:"Which reproductive strategy involves producing many offspring with little parental care?",
+     opts:["K-strategy","r-strategy","Vegetative propagation","Pollination"], ans:1,
+     explain:[{l:"Answer",b:"r-selected species maximize reproductive output, producing many offspring with low parental investment."}]},
+
+    {type:'mcq', q:"Which process produces genetically identical offspring from a single parent?",
+     opts:["Sexual reproduction","Fertilization","Asexual reproduction","Pollination"], ans:2,
+     explain:[{l:"Answer",b:"Asexual reproduction involves only one parent and produces offspring that are genetically identical to the parent."}]},
+
+    {type:'mcq', q:"Which developmental stage follows cleavage during embryonic development?",
+     opts:["Organogenesis","Gastrulation","Fertilization","Metamorphosis"], ans:1,
+     explain:[{l:"Answer",b:"During gastrulation, embryonic cells rearrange to form the primary germ layers that give rise to body tissues and organs."}]},
+
+    {type:'mcq', q:"Which developmental process results in the formation of organs in an embryo?",
+     opts:["Cleavage","Fertilization","Organogenesis","Assimilation"], ans:2,
+     explain:[{l:"Answer",b:"Organogenesis is the stage during which organs and organ systems are formed."}]},
+
+    {type:'mcq', q:"Complete transformation from larva to adult in insects is known as:",
+     opts:["Germination","Metamorphosis","Pollination","Fragmentation"], ans:1,
+     explain:[{l:"Answer",b:"Metamorphosis involves major structural and physiological changes during development."}]},
+
+    {type:'mcq', q:"Which hormone plays a major role in animal growth?",
+     opts:["Auxin","Cytokinin","Growth hormone","Ethylene"], ans:2,
+     explain:[{l:"Answer",b:"Growth hormone stimulates cell growth, division, and development in animals."}]},
+
+    {type:'mcq', q:"Most plants obtain nutrients directly from:",
+     opts:["Animals only","Soil, water, and air","Fungi only","Sunlight only"], ans:1,
+     explain:[{l:"Answer",b:"Plants absorb water and minerals from the soil and carbon dioxide from the atmosphere."}]},
+
+    {type:'mcq', q:"Which pigment is primarily responsible for photosynthesis?",
+     opts:["Hemoglobin","Melanin","Chlorophyll","Keratin"], ans:2,
+     explain:[{l:"Answer",b:"Chlorophyll absorbs light energy required for photosynthesis."}]},
+
+    {type:'mcq', q:"Which tissue transports organic food substances throughout a plant?",
+     opts:["Xylem","Cambium","Cortex","Phloem"], ans:3,
+     explain:[{l:"Answer",b:"Phloem transports sugars and other organic nutrients from leaves to other plant parts."}]},
+
+    {type:'mcq', q:"Which macronutrient is essential for protein synthesis in plants?",
+     opts:["Nitrogen","Zinc","Boron","Copper"], ans:0,
+     explain:[{l:"Answer",b:"Nitrogen is a major component of amino acids and proteins."}]},
+
+    {type:'mcq', q:"Which plant process releases oxygen as a by-product?",
+     opts:["Respiration","Photosynthesis","Germination","Guttation"], ans:1,
+     explain:[{l:"Answer",b:"Oxygen is released when water molecules are split during photosynthesis."}]},
+
+    {type:'mcq', q:"Which stage of aerobic respiration occurs in the cytoplasm?",
+     opts:["Krebs cycle","Electron transport chain","Glycolysis","Oxidative phosphorylation"], ans:2,
+     explain:[{l:"Answer",b:"Glycolysis occurs in the cytoplasm and is the first stage of respiration."}]},
+
+    {type:'mcq', q:"Gas exchange in plants mainly occurs through:",
+     opts:["Xylem vessels","Root hairs","Stomata","Cambium"], ans:2,
+     explain:[{l:"Answer",b:"Stomata are tiny pores that allow exchange of oxygen and carbon dioxide."}]},
+
+    {type:'mcq', q:"Loss of water vapor from plant leaves is called:",
+     opts:["Respiration","Guttation","Transpiration","Assimilation"], ans:2,
+     explain:[{l:"Answer",b:"Transpiration is the evaporation of water from aerial parts of plants, mainly through stomata."}]},
+
+    {type:'mcq', q:"The release of water droplets from leaf margins is known as:",
+     opts:["Pollination","Guttation","Germination","Diffusion"], ans:1,
+     explain:[{l:"Answer",b:"Guttation occurs when excess water is expelled through specialized structures called hydathodes."}]},
+
+    {type:'mcq', q:"Which method is an example of vegetative propagation?",
+     opts:["Fertilization","Pollination","Runner formation","Meiosis"], ans:2,
+     explain:[{l:"Answer",b:"Runners produce new plants asexually from the parent plant."}]},
+
+    {type:'mcq', q:"Which process transfers pollen grains from anther to stigma?",
+     opts:["Germination","Pollination","Fertilization","Fragmentation"], ans:1,
+     explain:[{l:"Answer",b:"Pollination is a necessary step before fertilization in flowering plants."}]},
+
+    {type:'mcq', q:"Which type of growth increases the length of roots and shoots?",
+     opts:["Secondary growth","Lateral growth","Primary growth","Radial growth"], ans:2,
+     explain:[{l:"Answer",b:"Primary growth occurs at apical meristems and increases plant length."}]},
+
+    {type:'mcq', q:"Which meristem is responsible for secondary growth?",
+     opts:["Apical meristem","Intercalary meristem","Lateral meristem","Root cap"], ans:2,
+     explain:[{l:"Answer",b:"Lateral meristems, such as vascular cambium and cork cambium, increase stem and root girth."}]},
+
+    {type:'mcq', q:"Which plant hormone promotes fruit ripening?",
+     opts:["Auxin","Cytokinin","Gibberellin","Ethylene"], ans:3,
+     explain:[{l:"Answer",b:"Ethylene regulates fruit ripening and leaf abscission."}]},
+
+    {type:'mcq', q:"Which plant hormone is associated with dormancy and stress responses?",
+     opts:["Auxin","Abscisic acid","Cytokinin","Gibberellin"], ans:1,
+     explain:[{l:"Answer",b:"Abscisic acid helps plants respond to environmental stress and induces dormancy."}]},
+
+    {type:'mcq', q:"Which adaptation allows desert animals to minimize water loss?",
+     opts:["Salt glands","Water conservation mechanisms","Echolocation","Mimicry"], ans:1,
+     explain:[{l:"Answer",b:"Desert animals possess adaptations that reduce water loss and maximize water retention."}]},
+
+    {type:'mcq', q:"Which adaptation allows marine animals to remove excess salt?",
+     opts:["Migration","Hibernation","Salt excretion mechanisms","Camouflage"], ans:2,
+     explain:[{l:"Answer",b:"Marine animals use specialized organs or glands to maintain salt balance."}]},
+
+    {type:'mcq', q:"Which defensive adaptation involves production of poisonous substances?",
+     opts:["Camouflage","Mimicry","Chemical defense","Migration"], ans:2,
+     explain:[{l:"Answer",b:"Some animals produce toxins or venoms to deter predators."}]},
+
+    {type:'mcq', q:"Which sensory adaptation is used by dolphins to locate objects underwater?",
+     opts:["Thermoregulation","Echolocation","Mimicry","Hibernation"], ans:1,
+     explain:[{l:"Answer",b:"Dolphins emit sound waves and interpret echoes to detect objects and prey."}]},
+
+    {type:'mcq', q:"Which statement best summarizes the major difference between plants and animals?",
+     opts:["Both are autotrophic organisms.","Plants are autotrophic while animals are heterotrophic.","Animals contain chloroplasts while plants do not.","Plants lack nuclei while animals possess nuclei."], ans:1,
+     explain:[{l:"Answer",b:"Plants produce their own food through photosynthesis, whereas animals obtain food by consuming other organisms."}]}
+  ],
+
+  pastQuestions: [
+    {type:'mcq', q:"Which of the following fungi is important in bread production?",
+     opts:["Mushrooms","Rusts","Yeasts","Smuts"], ans:2,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"Animals that feed only on plants are called ________.",
+     opts:["Omnivores","Carnivores","Herbivores","Parasites"], ans:2,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"Which of the following viruses uses DNA as its genetic material?",
+     opts:["Influenza virus","Rabies virus","Herpesvirus","Ebola virus"], ans:2,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"The bacterial cell wall is mainly composed of:",
+     opts:["Chitin","Cellulose","Peptidoglycan","Glycogen"], ans:2,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"CAM plants open their stomata mainly during",
+     opts:["Noon","Morning","Daytime","Nighttime"], ans:3,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"Which organelle enables plants to carry out photosynthesis?",
+     opts:["Mitochondria","Ribosome","Chloroplast","Nucleus"], ans:2,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"The relationship between legumes and Rhizobium bacteria is an example of",
+     opts:["Predation","Parasitism","Symbiosis","Competition"], ans:2,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"Viruses can only reproduce:",
+     opts:["In water","Independently","Inside living host cells","In soil"], ans:2,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"Which adaptation helps desert plants reduce water loss?",
+     opts:["Large leaves","Thin cuticle","Reduced leaves into spines","Soft stems"], ans:2,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"The type of respiration that produces less energy is known as ________.",
+     opts:["Aerobic respiration","Cellular respiration","Anaerobic respiration","External respiration"], ans:2,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"Which of the following is an example of structural adaptation in plants?",
+     opts:["CAM pathway","Migration","Thick cuticle","Hibernation"], ans:2,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"Spiral-shaped bacteria are called:",
+     opts:["Cocci","Bacilli","Vibrios","Spirilla"], ans:3,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"Which of the following is NOT a method of asexual reproduction in plants?",
+     opts:["Fragmentation","Budding","Binary fission","Vegetative propagation"], ans:2,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"The network of hyphae in fungi is called:",
+     opts:["Capsule","Mycelium","Septum","Plasmid"], ans:1,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"Which of the following is NOT an excretory product in plants?",
+     opts:["Tannins","Latex","Urea","Resins"], ans:2,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"Viruses contain:",
+     opts:["Both DNA and RNA","Only proteins","Either DNA or RNA","Ribosomes and DNA"], ans:2,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"Movement of plant parts in response to gravity is called",
+     opts:["Phototropism","Hydrotropism","Gravitropism","Thigmotropism"], ans:2,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"Which excretory organ is found in insects?",
+     opts:["Kidney","Flame cell","Nephridia","Malpighian tubules"], ans:3,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"Organisms that can survive without oxygen are known as:",
+     opts:["Aerobes","Anaerobes","Thermophiles","Acidophiles"], ans:1,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"The rigid structure found in plant cells is made up of",
+     opts:["Chitin","Glycogen","Cellulose","Peptidoglycan"], ans:2,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"Which mode of transmission is associated with the Rabies virus?",
+     opts:["Respiratory route","Sexual contact","Biting of infected animals","Blood transfusion"], ans:2,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"Which of the following is a characteristic of the plant kingdom?",
+     opts:["Heterotrophic nutrition","Presence of chloroplasts","Absence of cell wall","Locomotion"], ans:1,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"Which of the following bacteria stain purple during Gram staining?",
+     opts:["Acid-fast bacteria","Gram-negative bacteria","Gram-positive bacteria","Facultative bacteria"], ans:2,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"Which of the following is an example of chemical defense in plants?",
+     opts:["Thick bark","Nectar production","Nicotine in tobacco","Climbing stems"], ans:2,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"The protein coat surrounding the genetic material of a virus is called:",
+     opts:["Cell wall","Capsid","Membrane","Cytoplasm"], ans:1,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"Animals respond quickly to environmental changes because they possess",
+     opts:["Meristems","Chloroplasts","Nervous systems and sensory organs","Cell walls"], ans:2,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"Which of the following animals uses echolocation?",
+     opts:["Lion","Bat","Cow","Goat"], ans:1,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"Fungi possess cell walls made mainly of:",
+     opts:["Peptidoglycan","Cellulose","Chitin","Lipids"], ans:2,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"Which plant hormone mainly regulates cell elongation?",
+     opts:["Cytokinin","Auxin","Gibberellin","Chlorophyll"], ans:1,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"Which of the following best describes viruses?",
+     opts:["Multicellular organisms","Prokaryotic organisms","Acellular particles","Eukaryotic organisms"], ans:2,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"In plants, meristematic tissues are mainly responsible for ________.",
+     opts:["Excretion","Photosynthesis","Cell division","Seed dispersal"], ans:2,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"The formation of germ layers during embryonic development is called ________.",
+     opts:["Cleavage","Gastrulation","Organogenesis","Metamorphosis"], ans:1,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"Animals obtain their food mainly through",
+     opts:["Photosynthesis","Chemosynthesis","Heterotrophic nutrition","Fermentation"], ans:2,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"Which of the following micronutrients is important for enzyme activation in plants?",
+     opts:["Potassium","Zinc","Calcium","Sulphur"], ans:1,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"Bacteria reproduce asexually through:",
+     opts:["Budding","Binary fission","Conjugation","Sporulation"], ans:1,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"All RNA viruses replicate and assemble in the cytoplasm except:",
+     opts:["Rabies virus","Influenza virus","Ebola virus","Rotavirus"], ans:1,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"Streamlined body shapes in dolphins are adaptations for",
+     opts:["Flying","Water conservation","Efficient swimming","Camouflage"], ans:2,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"Which of the following viruses infect bacterial cells?",
+     opts:["Animal viruses","Plant viruses","Retroviruses","Bacteriophages"], ans:3,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"Growth in plants continues throughout life because of",
+     opts:["Neurons","Meristems","Tendons","Cartilage"], ans:1,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"Yellowing of leaves and stunted growth in plants are mainly signs of ________.",
+     opts:["Pollination","Nutrient deficiency","Germination","Respiration"], ans:1,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"Which of the following processes occurs during sexual reproduction in plants?",
+     opts:["Budding","Tissue culture","Pollination","Regeneration"], ans:2,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"In a closed circulatory system, exchange of substances mainly occurs in the ________.",
+     opts:["Arteries","Veins","Capillaries","Heart"], ans:2,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"Which of the following is an example of a non-enveloped RNA virus?",
+     opts:["Coronavirus","Hepatitis D virus","Picornavirus","Retrovirus"], ans:2,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"Fungi obtain nutrients mainly by:",
+     opts:["Photosynthesis","Absorption","Ingestion","Chemosynthesis"], ans:1,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"Animals that are active mainly at night exhibit",
+     opts:["Migration","Camouflage","Nocturnality","Mimicry"], ans:2,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"Which of the following is NOT a characteristic of bacteria?",
+     opts:["Presence of membrane-bound organelles","Unicellular nature","Prokaryotic structure","Binary fission reproduction"], ans:0,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"The ability of mangroves to survive in salty environments is due to",
+     opts:["Mimicry","Salt tolerance","Echolocation","Hibernation"], ans:1,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"Which of the following is a characteristic of RNA viruses?",
+     opts:["They contain chloroplasts","They reproduce only outside cells","They use RNA as genetic material","They are multicellular"], ans:2,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"The term used for viruses that infect bacteria is:",
+     opts:["Mycophages","Virophages","Bacteriophages","Pathogens"], ans:2,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"Which adaptation allows sunflowers to grow toward light?",
+     opts:["Hydrotropism","Phototropism","Thermoregulation","Mimicry"], ans:1,
+     explain:[{l:"Answer",b:"See answer key."}]},
+
+    {type:'mcq', q:"Animals that produce many offspring with little parental care are known as",
+     opts:["K-selected species","CAM species","R-selected species","Herbivores"], ans:2,
+     explain:[{l:"Answer",b:"See answer key."}]}
+  ],
+};
+
+// ── HELPERS ──
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function checkFillAnswer(userAnswer, acceptedAnswers) {
+  const clean = userAnswer.trim().toLowerCase();
+  return acceptedAnswers.some(a => a.toLowerCase() === clean);
+}
+
+function buildFlatQuestions() {
+  const f = shuffle(RAW_QUESTIONS.microbiology).map((q,i) => ({...q, section:'Microbiology', sectionKey:'A', globalIdx:i}));
+  const se = shuffle(RAW_QUESTIONS.plantsAnimals).map((q,i) => ({...q, section:'Plants & Animals', sectionKey:'B', globalIdx:f.length+i}));
+  const hs = shuffle(RAW_QUESTIONS.pastQuestions).map((q,i) => ({...q, section:'Past Questions', sectionKey:'C', globalIdx:f.length+se.length+i}));
+  return [...f, ...se, ...hs];
+}
+
+// ── STATE ──
+let flatQ = [];
+let answers = [];
+let current = 0;
+let timeLeft = 120 * 60;
+let timerID = null;
+let finished = false;
+let quizActive = false;
+
+// ── GATE ──
+let ch = false, gr = false;
+const joinChannel = document.getElementById('joinChannel');
+const joinGroup   = document.getElementById('joinGroup');
+const startBtn    = document.getElementById('startBtn');
+const gateStatus  = document.getElementById('gateStatus');
+const gateText    = document.getElementById('gateText');
+
+function refreshGate() {
+  if (ch) joinChannel.classList.add('joined');
+  if (gr) joinGroup.classList.add('joined');
+  if (ch && gr) {
+    gateStatus.classList.add('ok');
+    gateText.textContent = "You're in! Ready to begin.";
+    startBtn.disabled = false;
+  } else {
+    const missing = [];
+    if (!ch) missing.push('Channel');
+    if (!gr) missing.push('Group');
+    gateText.textContent = `Join the ${missing.join(' and ')} above to unlock`;
+  }
+}
+joinChannel.addEventListener('click', () => { ch = true; setTimeout(refreshGate, 200); });
+joinGroup.addEventListener('click',   () => { gr = true; setTimeout(refreshGate, 200); });
+
+// ── ANTI-CHEAT (20 second countdown) ──
+let antiCheatActive = false;
+const overlay = document.getElementById('antiCheatOverlay');
+const acCount  = document.getElementById('acCount');
+
+document.addEventListener('visibilitychange', () => {
+  if (!quizActive || finished) return;
+  if (document.hidden) triggerAntiCheat();
+});
+
+function triggerAntiCheat() {
+  if (antiCheatActive) return;
+  antiCheatActive = true;
+  clearInterval(timerID);
+  overlay.classList.add('active');
+  let c = 20;
+  acCount.textContent = `Restarting in ${c}…`;
+  const iv = setInterval(() => {
+    c--;
+    if (c <= 0) {
+      clearInterval(iv);
+      overlay.classList.remove('active');
+      antiCheatActive = false;
+      resetQuiz();
+    } else {
+      acCount.textContent = `Restarting in ${c}…`;
+    }
+  }, 1000);
+}
+
+function resetQuiz() {
+  finished = false;
+  timeLeft = 120 * 60;
+  flatQ    = buildFlatQuestions();
+  answers  = new Array(flatQ.length).fill(null);
+  current  = 0;
+  document.getElementById('quizScreen').classList.remove('hidden');
+  document.getElementById('resultScreen').classList.add('hidden');
+  buildDots();
+  render(0);
+  timerID = setInterval(tick, 1000);
+  updateTimerDisplay();
+}
+
+// ── TOAST ──
+let toastTimer = null;
+function showToast(msg) {
+  const existing = document.querySelector('.toast');
+  if (existing) existing.remove();
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.innerHTML = `<i class="fa-solid fa-circle-exclamation"></i> ${msg}`;
+  document.body.appendChild(t);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.remove(), 3000);
+}
+
+// ── QUIZ FLOW ──
+document.getElementById('startBtn').addEventListener('click',  startQuiz);
+document.getElementById('backBtn').addEventListener('click',   () => go(current - 1));
+document.getElementById('nextBtn').addEventListener('click',   () => go(current + 1));
+document.getElementById('finishBtn').addEventListener('click', () => {
+  const answered = answers.filter(a => a !== null).length;
+  if (answered < 60) {
+    showToast(`Answer at least 30 questions to submit. You've answered ${answered}.`);
+    return;
+  }
+  submitQuiz();
+});
+document.getElementById('retryBtn').addEventListener('click', () => location.reload());
+
+function startQuiz() {
+  flatQ    = buildFlatQuestions();
+  answers  = new Array(flatQ.length).fill(null);
+  current  = 0;
+  finished = false;
+  quizActive = true;
+  document.getElementById('startScreen').classList.add('hidden');
+  document.getElementById('quizScreen').classList.remove('hidden');
+  document.getElementById('timer').classList.remove('hidden');
+  document.getElementById('calcFab').classList.remove('hidden');
+  buildDots();
+  render(0);
+  timerID = setInterval(tick, 1000);
+  updateTimerDisplay();
+}
+
+function tick() {
+  timeLeft--;
+  if (timeLeft <= 0) {
+    timeLeft = 0;
+    updateTimerDisplay();
+    clearInterval(timerID);
+    submitQuiz();
+    return;
+  }
+  updateTimerDisplay();
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+  const s = (timeLeft % 60).toString().padStart(2, '0');
+  const el = document.getElementById('timer');
+  document.getElementById('timerText').textContent = `${m}:${s}`;
+  el.classList.toggle('warn', timeLeft <= 300);
+}
+
+function go(i) {
+  if (i < 0 || i >= flatQ.length) return;
+  if (flatQ[current].type === 'fill') {
+    const inp = document.getElementById('fillInput');
+    if (inp) answers[current] = inp.value || null;
+  }
+  current = i;
+  render(i);
+}
+
+function render(i) {
+  const item = flatQ[i];
+  document.getElementById('sectionTag').innerHTML = `<i class="fa-solid ${sectionIcon(item.sectionKey)}"></i> ${item.section}`;
+  document.getElementById('qCounter').textContent   = `Question ${i + 1} of ${flatQ.length}`;
+
+  const typeTag = document.getElementById('typeTag');
+  if (item.type === 'fill') {
+    typeTag.classList.remove('hidden');
+  } else {
+    typeTag.classList.add('hidden');
+  }
+
+  const answered = answers.filter(a => a !== null).length;
+  document.getElementById('progressFill').style.width = (answered / flatQ.length * 100) + '%';
+
+  document.getElementById('qText').innerHTML = item.q;
+
+  const ow = document.getElementById('optsWrap');
+  ow.innerHTML = '';
+
+  if (item.type === 'fill') {
+    const wrap = document.createElement('div');
+    wrap.className = 'fill-wrap';
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.className = 'fill-input';
+    inp.id = 'fillInput';
+    inp.placeholder = 'Type your answer here…';
+    inp.value = answers[i] || '';
+    inp.autocomplete = 'off';
+    inp.addEventListener('input', () => {
+      answers[i] = inp.value || null;
+      updateDots();
+    });
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Enter') go(current + 1);
+    });
+    const hint = document.createElement('div');
+    hint.className = 'fill-hint';
+    hint.innerHTML = '<i class="fa-solid fa-circle-info"></i> Tip: spelling and units matter — write carefully.';
+    wrap.appendChild(inp);
+    wrap.appendChild(hint);
+    ow.appendChild(wrap);
+    setTimeout(() => inp.focus(), 50);
+  } else {
+    item.opts.forEach((opt, oi) => {
+      const d = document.createElement('div');
+      d.className = 'opt' + (answers[i] === oi ? ' selected' : '');
+      d.innerHTML = `<span class="opt-letter">${String.fromCharCode(65 + oi)}</span><span class="opt-text">${opt}</span>`;
+      d.addEventListener('click', () => {
+        if (finished) return;
+        answers[i] = oi;
+        render(i);
+        updateDots();
+      });
+      ow.appendChild(d);
+    });
+  }
+
+  document.getElementById('backBtn').disabled = (i === 0);
+  const nb = document.getElementById('nextBtn');
+  const fb = document.getElementById('finishBtn');
+  if (i === flatQ.length - 1) { nb.classList.add('hidden'); fb.classList.remove('hidden'); }
+  else { nb.classList.remove('hidden'); fb.classList.add('hidden'); }
+
+  updateDots();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function sectionIcon(key) {
+  return key === 'A' ? 'fa-bacterium' : key === 'B' ? 'fa-seedling' : 'fa-graduation-cap';
+}
+
+function buildDots() {
+  ['dotsA','dotsB','dotsC'].forEach(id => document.getElementById(id).innerHTML = '');
+  flatQ.forEach((item, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot'; d.id = 'dot-' + i; d.title = 'Q' + (i + 1);
+    d.addEventListener('click', () => go(i));
+    const container = item.sectionKey === 'A' ? 'dotsA' : item.sectionKey === 'B' ? 'dotsB' : 'dotsC';
+    document.getElementById(container).appendChild(d);
+  });
+}
+
+function updateDots() {
+  flatQ.forEach((_, i) => {
+    const d = document.getElementById('dot-' + i);
+    if (!d) return;
+    d.classList.remove('answered', 'current');
+    if (i === current) d.classList.add('current');
+    else if (answers[i] !== null) d.classList.add('answered');
+  });
+}
+
+// ── KEYBOARD ──
+document.addEventListener('keydown', e => {
+  if (document.getElementById('quizScreen').classList.contains('hidden') || finished) return;
+  if (document.activeElement && document.activeElement.closest && document.activeElement.closest('#calcPanel')) return;
+  if (e.key === 'ArrowRight') go(current + 1);
+  if (e.key === 'ArrowLeft')  go(current - 1);
+  if (flatQ[current] && flatQ[current].type === 'mcq') {
+    if (['1','2','3','4'].includes(e.key)) {
+      const oi = parseInt(e.key) - 1;
+      if (flatQ[current].opts[oi] !== undefined) { answers[current] = oi; render(current); }
+    }
+  }
+});
+
+// ── SUBMIT ──
+function submitQuiz() {
+  if (finished) return;
+  if (flatQ[current] && flatQ[current].type === 'fill') {
+    const inp = document.getElementById('fillInput');
+    if (inp) answers[current] = inp.value || null;
+  }
+  finished = true; quizActive = false;
+  clearInterval(timerID);
+  document.getElementById('quizScreen').classList.add('hidden');
+  document.getElementById('timer').classList.add('hidden');
+  document.getElementById('calcFab').classList.add('hidden');
+  document.getElementById('calcPanel').classList.add('hidden');
+  document.getElementById('calcBackdrop').classList.add('hidden');
+  document.getElementById('resultScreen').classList.remove('hidden');
+
+  let score = 0;
+  flatQ.forEach((item, i) => {
+    if (item.type === 'mcq') {
+      if (answers[i] === item.ans) score++;
+    } else {
+      if (answers[i] && checkFillAnswer(answers[i], item.acceptedAnswers)) score++;
+    }
+  });
+
+  const total = flatQ.length;
+  const pct = Math.round(score / total * 100);
+
+  document.getElementById('resultScore').textContent = score;
+  document.querySelector('.result-of').textContent = '/ ' + total;
+  document.getElementById('resultPct').textContent = pct + '%';
+  document.getElementById('resultMsg').innerHTML =
+    pct >= 70 ? '<i class="fa-solid fa-trophy" style="color:var(--green);"></i> Excellent performance. Review each solution to sharpen your technique.' :
+    pct >= 50 ? '<i class="fa-solid fa-arrow-trend-up" style="color:var(--accent);"></i> Good effort. Work through the explanations and retake soon.' :
+                '<i class="fa-solid fa-book" style="color:var(--purple);"></i> Keep at it — study every explanation below, then retake.';
+
+  const bd = document.getElementById('breakdownGrid');
+  bd.innerHTML = '';
+  const sectionMeta = {
+    'Microbiology': 'fa-bacterium',
+    'Plants & Animals': 'fa-seedling',
+    'Past Questions': 'fa-graduation-cap'
+  };
+  ['Microbiology','Plants & Animals','Past Questions'].forEach(sec => {
+    const idx = flatQ.map((f, i) => f.section === sec ? i : -1).filter(x => x >= 0);
+    let sc = 0;
+    idx.forEach(i => {
+      const item = flatQ[i];
+      if (item.type === 'mcq' && answers[i] === item.ans) sc++;
+      else if (item.type === 'fill' && answers[i] && checkFillAnswer(answers[i], item.acceptedAnswers)) sc++;
+    });
+    const sp = idx.length > 0 ? Math.round(sc / idx.length * 100) : 0;
+    const c = document.createElement('div');
+    c.className = 'bd-card';
+    c.innerHTML = `<div class="bd-name"><i class="fa-solid ${sectionMeta[sec]}"></i> ${sec}</div><div><span class="bd-score">${sc}</span><span class="bd-total"> / ${idx.length}</span></div><div class="bd-bar"><div class="bd-bar-fill" style="width:0%"></div></div>`;
+    bd.appendChild(c);
+    setTimeout(() => { c.querySelector('.bd-bar-fill').style.width = sp + '%'; }, 150);
+  });
+
+  const rl = document.getElementById('reviewList');
+  rl.innerHTML = '';
+  flatQ.forEach((item, i) => {
+    let isRight = false;
+    let chosenText = 'No answer';
+    let corrText = '';
+
+    if (item.type === 'mcq') {
+      isRight = answers[i] === item.ans;
+      chosenText = answers[i] !== null ? item.opts[answers[i]] : 'No answer';
+      corrText = item.opts[item.ans];
+    } else {
+      isRight = answers[i] ? checkFillAnswer(answers[i], item.acceptedAnswers) : false;
+      chosenText = answers[i] || 'No answer';
+      corrText = item.acceptedAnswers[0];
+    }
+
+    const div = document.createElement('div');
+    div.className = 'review-item ' + (isRight ? 'right' : 'miss');
+    const stepsHTML = (item.explain || []).map(s =>
+      `<div class="ex-step"><div class="ex-step-label"><i class="fa-solid fa-circle-check"></i> ${s.l}</div><div class="ex-step-body">${s.b.replace(/\n/g,'<br>')}</div></div>`
+    ).join('');
+
+    div.innerHTML = `
+      <div class="ri-section"><i class="fa-solid ${sectionMeta[item.section]}"></i> ${item.section}${item.type === 'fill' ? ' · Fill-in-blank' : ''}</div>
+      <div class="ri-q">${i + 1}. ${item.q}</div>
+      <div class="ri-ans ${isRight ? 'right' : 'wrong'}"><i class="fa-solid ${isRight ? 'fa-circle-check' : 'fa-circle-xmark'}"></i> Your answer: ${chosenText}</div>
+      ${!isRight ? `<div class="ri-ans correct-reveal"><i class="fa-solid fa-circle-check"></i> Correct: ${corrText}</div>` : ''}
+      ${stepsHTML ? `<button class="explain-btn" onclick="toggleExplain(this)"><span><i class="fa-solid fa-lightbulb"></i> Show Solution</span><span class="explain-arrow"><i class="fa-solid fa-chevron-down"></i></span></button><div class="explain-box">${stepsHTML}</div>` : ''}
+    `;
+    rl.appendChild(div);
+  });
+}
+
+function toggleExplain(btn) {
+  const box  = btn.nextElementSibling;
+  const open = box.classList.contains('open');
+  box.classList.toggle('open', !open);
+  btn.classList.toggle('open', !open);
+  btn.querySelector('span').innerHTML = open
+    ? '<i class="fa-solid fa-lightbulb"></i> Show Solution'
+    : '<i class="fa-solid fa-book-open"></i> Hide Solution';
+}
+
+// ══════════════════════════════════════════
+// ── DTZ CALCULATOR ──
+// ══════════════════════════════════════════
+(function() {
+  const fab      = document.getElementById('calcFab');
+  const backdrop = document.getElementById('calcBackdrop');
+  const panel    = document.getElementById('calcPanel');
+  const header   = document.getElementById('calcHeader');
+  const closeBtn = document.getElementById('calcClose');
+  const exprEl   = document.getElementById('calcExpr');
+  const resEl    = document.getElementById('calcResult');
+  const grid     = document.getElementById('calcGrid');
+  const modeDeg  = document.getElementById('calcModeDeg');
+  const modeRad  = document.getElementById('calcModeRad');
+
+  let expr = '';
+  let angleMode = 'deg';
+  let justEvaluated = false;
+
+  const BUTTONS = [
+    {label:'AC',  cls:'clear', act:'clear'},
+    {label:'DEL', cls:'clear', act:'del'},
+    {label:'%',   cls:'op',    act:'insert', val:'%'},
+    {label:'÷',   cls:'op',    act:'insert', val:'÷'},
+
+    {label:'sin', cls:'fn', act:'insert', val:'sin('},
+    {label:'cos', cls:'fn', act:'insert', val:'cos('},
+    {label:'tan', cls:'fn', act:'insert', val:'tan('},
+    {label:'×',   cls:'op', act:'insert', val:'×'},
+
+    {label:'log', cls:'fn', act:'insert', val:'log('},
+    {label:'ln',  cls:'fn', act:'insert', val:'ln('},
+    {label:'√',   cls:'fn', act:'insert', val:'√('},
+    {label:'−',   cls:'op', act:'insert', val:'−'},
+
+    {label:'π',   cls:'fn', act:'insert', val:'π'},
+    {label:'e',   cls:'fn', act:'insert', val:'e'},
+    {label:'^',   cls:'op', act:'insert', val:'^'},
+    {label:'+',   cls:'op', act:'insert', val:'+'},
+
+    {label:'7', act:'insert', val:'7'},
+    {label:'8', act:'insert', val:'8'},
+    {label:'9', act:'insert', val:'9'},
+    {label:'(', act:'insert', val:'('},
+
+    {label:'4', act:'insert', val:'4'},
+    {label:'5', act:'insert', val:'5'},
+    {label:'6', act:'insert', val:'6'},
+    {label:')', act:'insert', val:')'},
+
+    {label:'1',   act:'insert', val:'1'},
+    {label:'2',   act:'insert', val:'2'},
+    {label:'3',   act:'insert', val:'3'},
+    {label:'EXP', cls:'fn', act:'insert', val:'×10^'},
+
+    {label:'0',  act:'insert', val:'0'},
+    {label:'.',  act:'insert', val:'.'},
+    {label:'x²', cls:'fn', act:'insert', val:'^2'},
+    {label:'=',  cls:'equals', act:'eval'},
+  ];
+
+  BUTTONS.forEach(b => {
+    const btn = document.createElement('button');
+    btn.className = 'calc-btn' + (b.cls ? ' ' + b.cls : '');
+    btn.textContent = b.label;
+    btn.type = 'button';
+    btn.addEventListener('click', () => handleAction(b));
+    grid.appendChild(btn);
+  });
+
+  function handleAction(b) {
+    if (b.act === 'clear') {
+      expr = ''; justEvaluated = false; updateDisplay();
+      return;
+    }
+    if (b.act === 'del') {
+      expr = expr.slice(0, -1); justEvaluated = false; updateDisplay();
+      return;
+    }
+    if (b.act === 'insert') {
+      if (justEvaluated) {
+        // Starting a fresh calculation after an evaluated result: digits and
+        // "(" replace the old result outright; operators/functions continue
+        // from it (e.g. tapping "sin(" right after "=" wraps the answer).
+        if (/^[0-9.]$/.test(b.val) || b.val === '(' ) { expr = ''; }
+      }
+      justEvaluated = false;
+      expr += b.val;
+      updateDisplay();
+      return;
+    }
+    if (b.act === 'eval') {
+      evaluate();
+      return;
+    }
+  }
+
+  function updateDisplay() {
+    exprEl.textContent = expr || '\u00A0';
+    resEl.classList.remove('err');
+  }
+
+  function evaluate() {
+    if (!expr.trim()) return;
+    try {
+      const val = computeExpr(expr, angleMode);
+      if (val === null || Number.isNaN(val) || !Number.isFinite(val)) throw new Error('bad');
+      const display = formatResult(val);
+      const openCount  = (expr.match(/\(/g)  || []).length;
+      const closeCount = (expr.match(/\)/g) || []).length;
+      const shownExpr = openCount > closeCount ? expr + ')'.repeat(openCount - closeCount) : expr;
+      exprEl.textContent = shownExpr + ' =';
+      resEl.textContent = display;
+      resEl.classList.remove('err');
+      expr = display;
+      justEvaluated = true;
+    } catch (e) {
+      resEl.textContent = 'Error';
+      resEl.classList.add('err');
+      justEvaluated = false;
+    }
+  }
+
+  function formatResult(val) {
+    if (Math.abs(val) !== 0 && (Math.abs(val) < 1e-6 || Math.abs(val) >= 1e12)) {
+      return val.toExponential(6).replace(/e\+?(-?)(\d+)/, ' × 10^$1$2');
+    }
+    let s = parseFloat(val.toFixed(10)).toString();
+    return s;
+  }
+
+  // Tokenizer-based evaluator. This avoids the brittleness of chained
+  // string replacements (which can misfire on nested functions, negative
+  // numbers, or trig calls immediately followed by ^, EXP, etc.) by
+  // building a small recursive-descent parser over explicit tokens.
+  function computeExpr(raw, mode) {
+    let s = raw;
+
+    // Auto-close any unmatched opening parentheses so "sin(30" evaluates
+    // as "sin(30)" instead of throwing.
+    const openCount  = (s.match(/\(/g)  || []).length;
+    const closeCount = (s.match(/\)/g) || []).length;
+    if (openCount > closeCount) s += ')'.repeat(openCount - closeCount);
+
+    // Normalize the EXP shorthand ("×10^3") to explicit multiplication by
+    // a power of ten BEFORE any other symbol substitution runs, so it can
+    // never collide with a later "^" or "×" replacement.
+    s = s.replace(/×10\^/g, '*10^');
+
+    const sinT = mode === 'deg' ? (x => Math.sin(x * Math.PI / 180)) : Math.sin;
+    const cosT = mode === 'deg' ? (x => Math.cos(x * Math.PI / 180)) : Math.cos;
+    const tanT = mode === 'deg' ? (x => Math.tan(x * Math.PI / 180)) : Math.tan;
+
+    const FUNCS = {
+      'sin': sinT, 'cos': cosT, 'tan': tanT,
+      'log': Math.log10, 'ln': Math.log, '√': Math.sqrt, 'sqrt': Math.sqrt,
+    };
+    const CONSTS = { 'π': Math.PI, 'pi': Math.PI, 'e': Math.E };
+
+    // ── Tokenize ──
+    const tokens = [];
+    let i = 0;
+    const isDigit = c => c >= '0' && c <= '9';
+    const isAlpha = c => /[a-zA-Zπ√]/.test(c);
+    while (i < s.length) {
+      const c = s[i];
+      if (c === ' ') { i++; continue; }
+      if (c === '×') { tokens.push({t:'op', v:'*'}); i++; continue; }
+      if (c === '÷') { tokens.push({t:'op', v:'/'}); i++; continue; }
+      if (c === '−') { tokens.push({t:'op', v:'-'}); i++; continue; }
+      if ('+-*/^(),%'.includes(c)) { tokens.push({t: c === '(' ? 'lp' : c === ')' ? 'rp' : 'op', v:c}); i++; continue; }
+      if (isDigit(c) || c === '.') {
+        let j = i;
+        while (j < s.length && (isDigit(s[j]) || s[j] === '.')) j++;
+        tokens.push({t:'num', v:parseFloat(s.slice(i,j))});
+        i = j; continue;
+      }
+      if (isAlpha(c)) {
+        let j = i;
+        while (j < s.length && isAlpha(s[j])) j++;
+        const word = s.slice(i,j);
+        if (FUNCS[word]) tokens.push({t:'func', v:word});
+        else if (CONSTS[word] !== undefined) tokens.push({t:'num', v:CONSTS[word]});
+        else throw new Error('unknown token: ' + word);
+        i = j; continue;
+      }
+      throw new Error('unexpected char: ' + c);
+    }
+
+    // ── Recursive-descent parser (handles unary minus, ^, and % correctly) ──
+    let pos = 0;
+    const peek = () => tokens[pos];
+    const next = () => tokens[pos++];
+
+    function parseExpression() { return parseAddSub(); }
+
+    function parseAddSub() {
+      let left = parseMulDiv();
+      while (peek() && peek().t === 'op' && (peek().v === '+' || peek().v === '-')) {
+        const op = next().v;
+        const right = parseMulDiv();
+        left = op === '+' ? left + right : left - right;
+      }
+      return left;
+    }
+
+    function parseMulDiv() {
+      let left = parseUnary();
+      while (peek() && peek().t === 'op' && (peek().v === '*' || peek().v === '/')) {
+        const op = next().v;
+        const right = parseUnary();
+        left = op === '*' ? left * right : left / right;
+      }
+      return left;
+    }
+
+    function parseUnary() {
+      if (peek() && peek().t === 'op' && peek().v === '-') { next(); return -parseUnary(); }
+      if (peek() && peek().t === 'op' && peek().v === '+') { next(); return parseUnary(); }
+      return parsePower();
+    }
+
+    function parsePower() {
+      let base = parsePostfix();
+      if (peek() && peek().t === 'op' && peek().v === '^') {
+        next();
+        const exp = parseUnary(); // right-associative, allows negative exponents
+        base = Math.pow(base, exp);
+      }
+      return base;
+    }
+
+    function parsePostfix() {
+      let val = parseAtom();
+      while (peek() && peek().t === 'op' && peek().v === '%') {
+        next();
+        val = val / 100;
+      }
+      return val;
+    }
+
+    function parseAtom() {
+      const tok = peek();
+      if (!tok) throw new Error('unexpected end');
+      if (tok.t === 'num') { next(); return tok.v; }
+      if (tok.t === 'func') {
+        next();
+        if (!peek() || peek().t !== 'lp') throw new Error('expected ( after function');
+        next();
+        const arg = parseExpression();
+        if (!peek() || peek().t !== 'rp') throw new Error('expected )');
+        next();
+        return FUNCS[tok.v](arg);
+      }
+      if (tok.t === 'lp') {
+        next();
+        const val = parseExpression();
+        if (!peek() || peek().t !== 'rp') throw new Error('expected )');
+        next();
+        return val;
+      }
+      throw new Error('unexpected token');
+    }
+
+    const result = parseExpression();
+    if (pos !== tokens.length) throw new Error('trailing tokens');
+    return result;
+  }
+
+  function openCalc() {
+    panel.classList.remove('hidden');
+    backdrop.classList.remove('hidden');
+  }
+  function closeCalc() {
+    panel.classList.add('hidden');
+    backdrop.classList.add('hidden');
+  }
+
+  fab.addEventListener('click', openCalc);
+  closeBtn.addEventListener('click', closeCalc);
+  backdrop.addEventListener('click', closeCalc);
+
+  modeDeg.addEventListener('click', () => {
+    angleMode = 'deg';
+    modeDeg.classList.add('active'); modeRad.classList.remove('active');
+  });
+  modeRad.addEventListener('click', () => {
+    angleMode = 'rad';
+    modeRad.classList.add('active'); modeDeg.classList.remove('active');
+  });
+
+  // ── Drag-to-move (floating window) ──
+  // Panel opens centered on screen every time (via CSS) so it always reads
+  // as a clear floating window instead of being tucked away or looking
+  // embedded in the page. Dragging is still supported for repositioning.
+  let dragging = false, dragOffX = 0, dragOffY = 0;
+
+  function startDrag(clientX, clientY) {
+    dragging = true;
+    const rect = panel.getBoundingClientRect();
+    panel.classList.add('dragged');
+    panel.style.left = rect.left + 'px';
+    panel.style.top = rect.top + 'px';
+    dragOffX = clientX - rect.left;
+    dragOffY = clientY - rect.top;
+    panel.style.transition = 'none';
+  }
+  function moveDrag(clientX, clientY) {
+    if (!dragging) return;
+    const pw = panel.offsetWidth, ph = panel.offsetHeight;
+    let nl = clientX - dragOffX;
+    let nt = clientY - dragOffY;
+    nl = Math.min(Math.max(nl, 4), window.innerWidth - pw - 4);
+    nt = Math.min(Math.max(nt, 4), window.innerHeight - ph - 4);
+    panel.style.left = nl + 'px';
+    panel.style.top = nt + 'px';
+  }
+  function endDrag() {
+    if (!dragging) return;
+    dragging = false;
+    panel.style.transition = '';
+  }
+
+  header.addEventListener('mousedown', e => { startDrag(e.clientX, e.clientY); e.preventDefault(); });
+  window.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY));
+  window.addEventListener('mouseup', endDrag);
+
+  header.addEventListener('touchstart', e => {
+    const t = e.touches[0];
+    startDrag(t.clientX, t.clientY);
+  }, {passive:true});
+  window.addEventListener('touchmove', e => {
+    if (!dragging) return;
+    const t = e.touches[0];
+    moveDrag(t.clientX, t.clientY);
+    e.preventDefault();
+  }, {passive:false});
+  window.addEventListener('touchend', endDrag);
+
+  window.addEventListener('resize', () => {
+    if (!panel.classList.contains('hidden') && panel.classList.contains('dragged')) {
+      const pw = panel.offsetWidth, ph = panel.offsetHeight;
+      const rect = panel.getBoundingClientRect();
+      const nl = Math.min(Math.max(rect.left, 4), window.innerWidth - pw - 4);
+      const nt = Math.min(Math.max(rect.top, 4), window.innerHeight - ph - 4);
+      panel.style.left = nl + 'px';
+      panel.style.top = nt + 'px';
+    }
+  });
+
+  updateDisplay();
+})();
+</script>
+</body>
+</html>
